@@ -10,10 +10,18 @@
 main{width:min(100% - 32px,690px);margin:27px auto 36px}
 header{padding:0 2px 16px}h1,h2,h3,p{margin:0}.eyebrow{color:var(--strong);font-weight:750;font-size:.8rem;letter-spacing:.03em}h1{font-size:clamp(1.8rem,6vw,2.7rem);letter-spacing:-.055em;line-height:1.16;margin:5px 0 8px}
 .sub{color:var(--minor);font-size:.95rem}.card{background:var(--card);border:1px solid var(--line);border-radius:21px;box-shadow:0 8px 28px #2948730b;padding:18px}
-.switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#edf1f7;padding:4px;border-radius:12px;margin-bottom:17px}
-button{min-height:43px;font:inherit;font-weight:700;cursor:pointer;border:1px solid transparent;border-radius:9px;touch-action:manipulation}
-.switch button{color:var(--minor);background:transparent;padding:6px 5px}.switch button[aria-pressed=true]{color:var(--strong);background:#fff;border-color:#cbd9ef;box-shadow:0 2px 5px #213b6c0f}
-button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+form{margin-bottom:17px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+label{display:block;font-weight:750;margin-bottom:6px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+input,button{min-height:44px;font:inherit;border-radius:9px}
+input{min-width:0;width:100%;padding:8px 11px;border:1px solid #aabbd5;color:var(--ink)}
+button{font-weight:700;cursor:pointer;border:1px solid transparent;touch-action:manipulation}
+.submit{color:white;background:var(--main);padding:6px 12px;white-space:nowrap}
+.examples{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;margin-top:7px}
+.examples button{background:var(--soft);color:var(--strong);padding:3px 9px;font-size:.8rem}
+input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hint{margin-top:5px}
+@media(max-width:355px){.ask{grid-template-columns:1fr}}
 .result h2{font-size:1.3rem;letter-spacing:-.04em;margin-bottom:8px;line-height:1.34}
 .route{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;margin:9px 0 6px;font-weight:750;color:var(--strong)}
 .route span{display:inline-block;padding:4px 8px;background:var(--soft);border-radius:8px;white-space:nowrap;font-size:.88rem}
@@ -36,10 +44,15 @@ footer{margin:15px 2px 0;color:var(--minor);font-size:.83rem}summary{cursor:poin
   <p class="sub">최신 논문과 기초 논문 사이에, 어떤 연구가 이어져 있을까요?</p>
 </header>
 <section class="card" aria-label="인용 경로 예시">
-  <div class="switch" role="group" aria-label="인용 방향 비교">
-    <button type="button" id="forward" aria-pressed="true">정방향</button>
-    <button type="button" id="reverse" aria-pressed="false">반대로 보기</button>
-  </div>
+  <form id="ask">
+    <label for="question">인용 경로 질문</label>
+    <div class="ask"><input id="question" type="search" maxlength="160" autocomplete="off" aria-describedby="scope" placeholder="예: 최신 연구에서 기초 연구까지 두 단계로 이어져?"><button class="submit" type="submit">경로 찾기</button></div>
+    <p class="caption hint" id="scope">가상 예시 질문만 가능해요. 출발·도착 연구와 ‘두 단계’를 적어보세요.</p>
+    <div class="examples" role="group" aria-label="질문 예시">
+      <button type="button" id="forward">정방향 질문 예시</button>
+      <button type="button" id="reverse">반대 방향 질문 예시</button>
+    </div>
+  </form>
   <div class="result" id="result" aria-live="polite" aria-atomic="true">
     <h2>중간 연구를 거쳐 이어져요</h2>
     <p class="route"><span>최신 연구</span> <b>→</b> <span>중간 연구</span> <b>→</b> <span>기초 연구</span></p>
@@ -77,17 +90,31 @@ footer{margin:15px 2px 0;color:var(--minor);font-size:.83rem}summary{cursor:poin
     return n;
   };
   const quote=e=>e.sentences.find(s=>s.cid.startsWith(e.citing+">"+e.cited+"#") && s.text.trim());
-  function render(reversed){
-    forward.setAttribute("aria-pressed",String(!reversed));
-    reverse.setAttribute("aria-pressed",String(reversed));
-    const a=reversed?"root":"seed", b=reversed?"seed":"root";
+  const form=document.getElementById("ask"), input=document.getElementById("question");
+  const examples=["최신 연구에서 기초 연구까지 두 단계로 이어져?", "기초 연구에서 최신 연구까지 두 단계로 이어져?"];
+  const names={"최신 연구":"seed","중간 연구":"bridge","기초 연구":"root"};
+  const paper="(?:가상 )?((?:최신|중간|기초) 연구)";
+  const steps="(?:두 ?단계|2 ?단계|2 ?홉)";
+  const cleanName=k=>f.papers[k].replace(/^가상 /,"");
+  const intent=new RegExp("^"+paper+"(?:에서|부터) "+paper+"(?:까지|로|으로)(?:의)? (?:"+steps+"(?:로)?(?: 인용)?(?: (?:경로|연결)(?:는|을|이)?| 이어지는(?: 인용)? 경로)?(?: (?:이어져|이어지나요|이어져요|이어지나|있어|있나요|있을까|뭐야|뭔가요|어떻게 돼|알려줘|보여줘|찾아줘))?|인용 "+steps+" 경로(?:는|를)?(?: (?:알려줘|보여줘|찾아줘|있어|있나요|뭐야))?)$","u");
+  const normalize=value=>value.normalize("NFKC").trim().replace(/\s+/gu," ").replace(/[?!。.]$/u,"").trim();
+  function notice(title,message){
+    out.replaceChildren();
+    plain(out,"h2",title);
+    plain(out,"p",message,"no-path");
+  }
+  function render(a,b){
     const path=f.edges.flatMap(e=>f.edges.filter(x=>e.citing===a && e.cited===x.citing &&
       x.cited===b && new Set([a,e.cited,b]).size===3 && quote(e) && quote(x)).map(x=>[e,x]))[0];
     out.replaceChildren();
     if (!path){
-      plain(out,"h2","반대 방향에는 경로가 없어요");
-      plain(out,"p","가상 기초 연구에서 가상 최신 연구로 이어지는 인용은 이 예시에 없어요.","no-path");
-      plain(out,"p","인용 화살표는 방향이 정해져 있어요. 간 길을 반대로 돌려도 새 인용이 생기지 않아요.","caption");
+      const direct=f.edges.some(e=>e.citing===a && e.cited===b);
+      const reverseDirect=f.edges.some(e=>e.citing===b && e.cited===a);
+      if (direct || reverseDirect) {
+        notice("두 단계 경로는 없어요", direct ? "이 순서에는 직접 인용 한 단계만 있어요." : "반대 순서로만 직접 인용 한 단계가 있어요.");
+      } else {
+        notice("반대 방향에는 경로가 없어요",cleanName(a)+"에서 "+cleanName(b)+"로 이어지는 두 단계 인용은 이 예시에 없어요.");
+      }
       return;
     }
     plain(out,"h2","중간 연구를 거쳐 이어져요");
@@ -103,8 +130,29 @@ footer{margin:15px 2px 0;color:var(--minor);font-size:.83rem}summary{cursor:poin
       plain(detail,"p",quote(e).text.replace(/^합성 예시:\s*/,""));
     });
   }
-  forward.addEventListener("click",()=>render(false));reverse.addEventListener("click",()=>render(true));
-  render(false);
+  function ask(){
+    const q=normalize(input.value);
+    if (!q) {
+      input.setAttribute("aria-invalid","true");
+      notice("질문을 입력해 주세요","정방향 질문 예시를 눌러 먼저 체험해 볼 수 있어요.");
+      input.focus();
+      return;
+    }
+    input.removeAttribute("aria-invalid");
+    const m=q.match(intent);
+    if (!m || m[1]===m[2]) {
+      notice("이 질문은 예시에서 확인할 수 없어요","서로 다른 가상 연구 두 편의 이름과 순서, ‘두 단계’를 넣어 질문해 주세요.");
+      return;
+    }
+    render(names[m[1]],names[m[2]]);
+  }
+  form.addEventListener("submit",e=>{e.preventDefault();ask();});
+  input.addEventListener("input",()=>input.removeAttribute("aria-invalid"));
+  [forward,reverse].forEach((button,i)=>button.addEventListener("click",()=>{
+    input.value=examples[i];
+    form.requestSubmit();
+  }));
+  render("seed","root");
 })();
 </script>
 <script type="text/plain" id="python-source">
