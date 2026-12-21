@@ -1,17 +1,49 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>논문 계보 GraphRAG · Streamlit 시연</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fe;color:#172541;font:16px/1.55 system-ui,sans-serif}
 header,main{max-width:900px;margin:auto;padding:12px 20px}header{padding-top:24px}h1{font-size:clamp(24px,5vw,37px);margin:.25em 0}p{margin:.3em 0}
 .badge{display:inline-block;background:#e3ecff;border-radius:16px;color:#18428b;font-size:12px;font-weight:700;padding:4px 10px}
 #boot{font-size:.92rem;padding-bottom:10px}#root{min-height:680px;border:1px solid #dce5f4;border-radius:15px;background:white;overflow:hidden}
-</style></head><body>
+</style><style>
+.panel{padding:20px;border:1px solid #dce5f4;border-radius:15px;background:#fff;margin:12px 0}
+.panel h2{margin:0 0 .25em;font-size:1.3rem}.panel label{display:block;font-weight:650}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.panel select,.panel button{font:inherit;background:#fff;color:#172541;border:1px solid #b9c6df;border-radius:9px;padding:9px 10px}
+.panel select{width:100%;margin-top:4px}.panel button.primary{background:#244f9d;color:#fff;border-color:#244f9d}
+#native-result{margin-top:12px}#native-result:empty{margin-top:0}#native-result ol{padding-left:24px}
+#native-result li{margin:.35em 0}#native-result .warning{color:#854900}
+#root[hidden]{display:none}
+@media(max-width:530px){.fields{grid-template-columns:1fr}}
+</style>
+</head><body>
 <header><span class="badge">브라우저에서 실행되는 Streamlit</span><h1>논문 계보 GraphRAG</h1>
 <p>중간 연구를 거치는 인용 경로와 각 단계의 근거를 확인합니다. 가상 자료만 사용하며 API나 데이터베이스에는 연결하지 않습니다.</p></header>
-<main><p id="boot" role="status" aria-live="polite">첫 실행에서 브라우저용 Python을 내려받습니다. 잠시만 기다려 주세요.</p>
-<div id="root" aria-label="Streamlit 합성 인용 경로 도구"></div><noscript>이 시연에는 JavaScript가 필요합니다.</noscript></main>
+<main>
+<section class="panel" aria-label="바로 실행하는 합성 데모">
+  <h2>바로 실행 · 인용 경로 찾기</h2>
+  <p>처음에는 성공하는 정방향 예시를 보여 줍니다. 정확히 두 단계만 찾으며, 직접 인용 한 단계와 역방향은 결과가 아닙니다.</p>
+  <form id="fallback-form">
+    <div class="fields">
+      <label>출발 논문<select id="native-start"></select></label>
+      <label>도착 논문<select id="native-end"></select></label>
+    </div>
+    <button type="submit" class="primary">두 단계 인용 경로 찾기</button>
+    <button type="button" id="native-forward">정방향 예시</button>
+    <button type="button" id="native-reverse">역방향 비교</button>
+  </form>
+  <div id="native-result" role="status" aria-live="polite"></div>
+</section>
+<section class="panel" aria-label="선택형 Streamlit 시연">
+  <h2>Streamlit 버전</h2>
+  <p>같은 합성 예제를 실제 Streamlit으로 열려면 브라우저용 Python을 불러옵니다. 로딩 중에도 위의 데모를 사용할 수 있습니다.</p>
+  <p><button type="button" id="streamlit-start">Streamlit 열기</button></p>
+  <p id="boot" role="status" aria-live="polite"></p>
+  <div id="root" aria-label="Streamlit 합성 인용 경로 도구" hidden></div>
+</section>
+<noscript>이 시연에는 JavaScript가 필요합니다.</noscript>
+</main>
 <script type="text/plain" id="python-source">
 import streamlit as st
 from collections import defaultdict
@@ -92,34 +124,133 @@ def citation_chain(anchor,target):
             for c in h["sentences"]) for h in p["hops"])]
 
 st.subheader("읽기 경로 찾기")
-st.caption("합성 논문 세 편으로 실제 경로 탐색 코드를 실행합니다. 실재 논문의 답변이나 성능 점수는 아닙니다.")
+st.caption("정확히 두 단계만 찾습니다. 첫 화면은 정방향 성공 예시입니다. 실재 논문·모델 답변·성능 평가는 아닙니다.")
 papers=GRAPH["papers"]
+ids=list(papers)
+def preset(reverse=False):
+    st.session_state["start"] = ids[-1] if reverse else ids[0]
+    st.session_state["end"] = ids[0] if reverse else ids[-1]
+if "start" not in st.session_state or "end" not in st.session_state:
+    preset()
+left,right=st.columns(2)
+left.button("정방향 예시",on_click=preset)
+right.button("역방향 비교",on_click=preset,kwargs={"reverse":True})
 with st.form("path"):
-    a=st.selectbox("출발 논문",list(papers),index=0,format_func=papers.get)
-    b=st.selectbox("도착 논문",list(papers),index=2,format_func=papers.get)
-    run=st.form_submit_button("두 단계 인용 경로 찾기",type="primary")
-if run:
-    paths=citation_chain(a,b)
-    if not paths:
-        st.warning("두 단계 모두에서 확인할 수 있는 정방향 인용 경로가 없습니다.")
-    for path in paths:
-        st.success(" → ".join(papers[k] for k in path["paper_ids"]))
-        for i,hop in enumerate(path["hops"],1):
-            st.markdown(f"**{i}단계 · {papers[hop['citing']]} → {papers[hop['cited']]}**")
-            st.write(hop["sentences"][0]["text"])
+    a=st.selectbox("출발 논문",ids,key="start",format_func=papers.get)
+    b=st.selectbox("도착 논문",ids,key="end",format_func=papers.get)
+    st.form_submit_button("두 단계 인용 경로 찾기",type="primary")
+paths=citation_chain(a,b)
+if not paths:
+    edges=GRAPH["edges"]
+    if a==b:
+        why="서로 다른 논문을 선택하세요."
+    elif any(e["citing"]==a and e["cited"]==b for e in edges):
+        why="선택한 논문은 직접 인용 한 단계로 이어집니다. 이 화면은 정확히 두 단계만 찾습니다."
+    elif any(e["citing"]==b and e["cited"]==a for e in edges):
+        why="선택한 순서의 반대 방향으로만 직접 인용이 한 단계 있습니다. 출발과 도착을 바꾸어도 두 단계는 아닙니다."
+    elif citation_chain(b,a):
+        why="반대 순서에서만 정방향 두 단계 경로가 있습니다. 정방향 예시를 눌러 확인하세요."
+    else:
+        why="선택한 순서에는 두 단계 모두 근거가 있는 정방향 인용 경로가 없습니다."
+    st.warning(why)
+for path in paths:
+    st.success(" → ".join(papers[k] for k in path["paper_ids"]))
+    for i,hop in enumerate(path["hops"],1):
+        st.markdown(f"**{i}단계 · {papers[hop['citing']]} → {papers[hop['cited']]}**")
+        st.write(hop["sentences"][0]["text"])
 
+</script>
+<script type="application/json" id="synthetic-fixture">{"papers":{"seed":"가상 최신 연구","bridge":"가상 중간 연구","root":"가상 기초 연구"},"edges":[{"citing":"seed","cited":"bridge","labels":["EXTENDS"],"sentences":[{"cid":"seed>bridge#0","text":"합성 예시: 최신 연구는 중간 연구의 검증 절차를 확장한다."}]},{"citing":"bridge","cited":"root","labels":["USES"],"sentences":[{"cid":"bridge>root#0","text":"합성 예시: 중간 연구는 기초 연구의 분류 기준을 사용한다."}]}]}</script>
+<script>
+(() => {
+  const fixture = JSON.parse(document.getElementById("synthetic-fixture").textContent);
+  const form = document.getElementById("fallback-form");
+  const start = document.getElementById("native-start");
+  const end = document.getElementById("native-end");
+  const output = document.getElementById("native-result");
+  const add = (parent, tag, label) => {
+    const node = document.createElement(tag);
+    if (label) node.textContent = label;
+    parent.append(node);
+    return node;
+  };
+  for (const [id, name] of Object.entries(fixture.papers)) {
+    for (const select of [start, end]) add(select, "option", name).value = id;
+  }
+  start.value=Object.keys(fixture.papers)[0];
+  end.value=Object.keys(fixture.papers).at(-1);
+  const linked = edge => edge.sentences.find(s => s.cid.startsWith(edge.citing+">"+edge.cited+"#") && s.text.trim());
+  function show() {
+    output.replaceChildren();
+    const key = start.value;
+    const target = end.value;
+    const candidates = fixture.edges.flatMap(first => fixture.edges
+      .filter(second => first.citing===key && first.cited===second.citing && second.cited===target &&
+                        new Set([key,first.cited,target]).size===3 && linked(first) && linked(second))
+      .map(second => [first, second]));
+    if (!candidates.length) {
+      const direct = fixture.edges.some(e => e.citing===key && e.cited===target);
+      const reverseDirect = fixture.edges.some(e => e.citing===target && e.cited===key);
+      const rev = fixture.edges.some(a => a.citing===target && fixture.edges.some(b =>
+        a.cited===b.citing && b.cited===key && linked(a) && linked(b)));
+      const why = key===target ? "서로 다른 논문을 선택하세요."
+        : direct ? "선택한 논문은 직접 인용 한 단계로 이어집니다. 이 화면은 정확히 두 단계만 찾습니다."
+        : reverseDirect ? "선택한 순서의 반대 방향으로만 직접 인용이 한 단계 있습니다. 출발과 도착을 바꾸어도 두 단계는 아닙니다."
+        : rev ? "반대 순서에서만 정방향 두 단계 경로가 있습니다. 정방향 예시를 눌러 확인하세요."
+        : "선택한 순서에는 두 단계 모두 근거가 있는 정방향 인용 경로가 없습니다.";
+      add(output,"p",why).className="warning";
+      return;
+    }
+    for (const [one,two] of candidates) {
+      add(output,"strong",[one.citing,one.cited,two.cited].map(k=>fixture.papers[k]).join(" → "));
+      const list = add(output,"ol");
+      for (const edge of [one,two]) {
+        const row=add(list,"li");
+        add(row,"strong",fixture.papers[edge.citing]+" → "+fixture.papers[edge.cited]);
+        add(row,"p",linked(edge).text);
+      }
+    }
+  }
+  const first = Object.keys(fixture.papers)[0], last = Object.keys(fixture.papers).at(-1);
+  form.addEventListener("submit", event => { event.preventDefault(); show(); });
+  document.getElementById("native-forward").addEventListener("click",() => {start.value=first;end.value=last;show();});
+  document.getElementById("native-reverse").addEventListener("click",() => {start.value=last;end.value=first;show();});
+  show();
+})();
 </script>
 <script type="module">
 const root = document.getElementById("root");
 const status = document.getElementById("boot");
-try {
-  const {mount} = await import("https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.js");
+const start = document.getElementById("streamlit-start");
+start.addEventListener("click", async () => {
+  start.disabled = true;
+  root.hidden = false;
+  status.textContent = "브라우저용 Python과 Streamlit을 시작합니다. 위 데모는 바로 사용할 수 있어요.";
+  const slow = setTimeout(() => {
+    status.textContent = "Streamlit 로딩이 길어지고 있습니다. 위 데모는 지금 사용할 수 있어요.";
+  }, 20000);
   const watch = new MutationObserver(() => {
-    if (root.textContent.includes("출발 논문")) { status.hidden = true; watch.disconnect(); }
+    if (root.textContent.includes("출발 논문")) {
+      status.textContent = "Streamlit 시연이 준비됐습니다.";
+      clearTimeout(slow); watch.disconnect();
+    }
   });
   watch.observe(root,{subtree:true,childList:true,characterData:true});
-  mount(document.getElementById("python-source").textContent.trim(),root);
-  setTimeout(() => {if (!status.hidden) status.textContent = "로딩이 오래 걸립니다. 브라우저에서 WebAssembly와 외부 정적 파일이 허용됐는지 확인해 주세요.";},45000);
-} catch { status.textContent = "시연을 시작하지 못했습니다. 연결을 확인한 뒤 새로고침해 주세요."; }
+  try {
+    const style = new Promise((resolve,reject) => {
+      const link=document.createElement("link");
+      link.rel="stylesheet";
+      link.href="https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.css";
+      link.onload=resolve;
+      link.onerror=()=>{link.remove();reject(new Error("style unavailable"));};
+      document.head.append(link);
+    });
+    const [{mount}] = await Promise.all([import("https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.js"),style]);
+    await mount(document.getElementById("python-source").textContent.trim(),root);
+  } catch {
+    clearTimeout(slow); watch.disconnect(); root.hidden=true; start.disabled=false;
+    status.textContent = "Streamlit을 시작하지 못했습니다. 위쪽 합성 데모는 사용할 수 있어요.";
+  }
+});
 </script>
 </body></html>
