@@ -31,7 +31,7 @@ def policy_manifest(root, case_bytes, nemo_version):
     files = [p for scope in ("chat", "documents") for p in (config_root / scope).rglob("*")
              if p.suffix in {".yml", ".yaml", ".co", ".py"} and p.is_file()
              and not any(part.startswith(".") for part in p.relative_to(config_root).parts)]
-    files += [root / "lineage" / p for p in ("guardrails.py", "leak.py")]
+    files += [root / "src" / "lineage" / p for p in ("guardrails.py", "leak.py")]
     runner = root / "scripts" / "guardrails_eval.py"
     if runner.is_file():
         files.append(runner)

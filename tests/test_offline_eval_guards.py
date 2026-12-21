@@ -62,7 +62,7 @@ class EvalGuardTests(unittest.TestCase):
             root = Path(tmp)
             paths = ["guardrails_config/documents/config.yml", "guardrails_config/chat/config.yml",
                      "guardrails_config/chat/prompts.yml", "guardrails_config/chat/flows.co",
-                     "lineage/guardrails.py", "lineage/leak.py"]
+                     "src/lineage/guardrails.py", "src/lineage/leak.py"]
             for name in paths:
                 f = root / name
                 f.parent.mkdir(exist_ok=True, parents=True)

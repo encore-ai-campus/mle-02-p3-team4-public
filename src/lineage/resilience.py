@@ -12,7 +12,7 @@ import re
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FALLBACK_PATH = ROOT / "data" / "demo_fallback.json"
 
 ATTEMPTS = 3                  # 처음 한 번 + 재시도 두 번

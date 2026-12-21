@@ -207,7 +207,8 @@ flowchart TD
 ```text
 ├── demo.py              # API·DB 없는 합성 Streamlit 데모
 ├── fixtures/            # 가상 논문과 인용 구절
-├── lineage/             # 검색·계획·초안·검증, 앱·화면
+├── src/
+│   └── lineage/         # 검색·계획·초안·검증, 앱·화면
 ├── guardrails_config/   # 입력·근거·출력 검사 설정
 ├── scripts/             # 수집·적재·인덱스·검색·평가 도구
 ├── tests/               # 합성 입력과 모의 서비스로 확인하는 회귀 테스트
@@ -215,7 +216,7 @@ flowchart TD
 └── pyproject.toml / uv.lock
 ```
 
-코드 진입점: [경로 탐색](lineage/citation_paths.py) · [검색](lineage/search.py) · [워크플로](lineage/workflow.py) · [근거 검증](lineage/verify.py) · [안전 검사](lineage/guardrails.py).
+**[소스 코드: src/lineage](src/lineage/)** · 코드 진입점: [경로 탐색](src/lineage/citation_paths.py) · [검색](src/lineage/search.py) · [워크플로](src/lineage/workflow.py) · [근거 검증](src/lineage/verify.py) · [안전 검사](src/lineage/guardrails.py).
 
 ---
 
@@ -305,7 +306,7 @@ uv run --locked python -B scripts/preflight.py --offline
 uv run --locked python -B scripts/test_portfolio_offline.py
 ```
 
-전체 앱 진입점인 [Streamlit 앱](lineage/streamlit_app.py)도 기본값은 합성 데모입니다. 실제 서비스에 연결하는 화면은 별도 데이터와 서비스 권한을 준비하고 `LINEAGE_ENABLE_LIVE=1`을 명시했을 때만 사용합니다.
+전체 앱 진입점인 [Streamlit 앱](src/lineage/streamlit_app.py)도 기본값은 합성 데모입니다. 실제 서비스에 연결하는 화면은 별도 데이터와 서비스 권한을 준비하고 `LINEAGE_ENABLE_LIVE=1`을 명시했을 때만 사용합니다.
 
 이 테스트 진입점은 외부 네트워크와 `.env` 접근을 막고 공개 회귀 테스트를 실행합니다. 라이브 실행·유료 평가 전에 [데이터와 운영 전 점검](docs/reproduction-and-pilot.md)을 확인하세요.
 

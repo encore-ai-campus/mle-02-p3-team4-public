@@ -5,7 +5,7 @@ from pathlib import Path
 
 import certifi
 
-ROOT = Path(__file__).resolve().parents[1]                  # paper-lineage-graphrag/
+ROOT = Path(__file__).resolve().parents[2]                  # paper-lineage-graphrag/
 PROJECT_TAG = "paper_lineage"                               # Neo4j 노드의 project 속성
 CHAT_MODEL = "gpt-5.4-mini"                                 # 추론·검증 (OPENAI_CHAT_MODEL로 바꿀 수 있음)
 EMBEDDING_MODEL = "text-embedding-3-small"                  # 저장 벡터와 같은 임베딩 모델

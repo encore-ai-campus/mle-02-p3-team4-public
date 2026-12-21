@@ -2,7 +2,7 @@
 
 - arXiv 논문: export.arxiv.org에서 3초에 1건 (arXiv 요청 속도 제한).
 - 그 밖: OpenAlex가 알려 주는 공개(OA) PDF 중 아래 학술 사이트의 것만. 없으면 초록만 쓴다.
-받는 범위는 lineage/config.py의 BODY_SCOPE이며 비어 있으면 받지 않는다. 이미 받은 파일은 건너뛴다. 연속으로 막히면(403·429) 멈춘다.
+받는 범위는 src/lineage/config.py의 BODY_SCOPE이며 비어 있으면 받지 않는다. 이미 받은 파일은 건너뛴다. 연속으로 막히면(403·429) 멈춘다.
 
 실행: python scripts/fetch_fulltext.py
 """

@@ -59,7 +59,7 @@ def main():
     result=audit((a.snapshot/"chunks.jsonl").read_bytes(),
                  json.loads((a.snapshot/"manifest.json").read_bytes()),
                  json.loads((ROOT/"data/body_eval_v1.json").read_bytes()),
-                 core_scope((ROOT/"lineage/config.py").read_text()))
+                 core_scope((ROOT/"src/lineage/config.py").read_text()))
     print(json.dumps(result,indent=2))
 
 if __name__ == "__main__":

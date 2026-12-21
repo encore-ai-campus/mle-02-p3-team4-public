@@ -9,7 +9,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / "lineage/local_path_app.py"
+APP = ROOT / "src/lineage/local_path_app.py"
 
 def path(ids):
     hops = [{"id": f"E:{a}>{b}", "citing": a, "cited": b, "context_status": "linked",

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 USER_QUESTIONS = ROOT / "data" / "graph_user_questions_v2.json"
 PID = r"[0-9]{4}\.[0-9]{4,5}"
 EDGE = re.compile(rf"^E:({PID})>({PID})$")

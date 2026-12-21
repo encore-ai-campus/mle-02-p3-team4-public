@@ -1,7 +1,7 @@
 """받은 본문을 정제·청킹해 Neo4j에 (Paper)-[:HAS_PAGE]->(Page)-[:HAS_CHUNK]->(Chunk)로 넣고 (청크는 한 쪽 안),
 청크를 임베딩하고 단어 검색 색인을 만든다. 문서(논문) 정보는 Paper 노드에 둔다.
 
-플래그가 없으면 세기만 한다(dry-run). 적재 범위는 lineage/config.py의 BODY_SCOPE이며 비어 있으면 적재하지 않는다.
+플래그가 없으면 세기만 한다(dry-run). 적재 범위는 src/lineage/config.py의 BODY_SCOPE이며 비어 있으면 적재하지 않는다.
 범위나 청크 기준이 바뀌어 지워야 할 청크가 생기면 --replace를 줘야 지운다. 지울 청크에 임베딩이 있으면 --allow-delete-embedded도 줘야 하고(재임베딩은 유료), 이번 결과가 0청크면 지우지 않는다. 본문이 없는 논문은 초록을 0쪽 청크 하나로 넣는다. 청크 원문은 data_private/fulltext/chunks.jsonl에도 남긴다(커밋 안 함).
 임베딩이 이미 있는 청크는 다시 계산하지 않는다. load_neo4j.py --reset을 했으면 이 스크립트를 다시 실행한다.
 

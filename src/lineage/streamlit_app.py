@@ -1,5 +1,5 @@
 """논문 계보 GraphRAG 데모 화면.
-실행: python -m streamlit run lineage/streamlit_app.py --server.address=127.0.0.1
+실행: uv run --locked streamlit run src/lineage/streamlit_app.py --server.address=127.0.0.1
 탭 1 질문하기: LangGraph(감독→검색→추론→검증) 결과, 상태 배지, 주장별 근거 문장, 처리 흐름
 탭 2 논문 계보: 논문 하나를 골라 '후속 연구가 어떻게 평가했나'(들어오는 인용)와 '이 논문이 무엇에 기대나'(나가는 인용)
 """
@@ -10,8 +10,8 @@ from pathlib import Path
 
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))                      # streamlit run은 스크립트 폴더만 경로에 넣는다
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))                      # streamlit run은 스크립트 폴더만 경로에 넣는다
 from lineage import config, graph, query_log, resilience  # noqa: E402
 from lineage.advanced import TECHNIQUES  # noqa: E402
 from lineage.app import run_question, run_search  # noqa: E402

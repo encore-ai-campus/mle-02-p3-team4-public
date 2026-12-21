@@ -13,7 +13,7 @@
 
 ### M2 하이브리드 인덱싱
 
-- [x] M2 [검색 코드](lineage/search.py)와 벡터·하이브리드 비교 기준을 공개.
+- [x] M2 [검색 코드](src/lineage/search.py)와 벡터·하이브리드 비교 기준을 공개.
 - [ ] M2 격리 데이터의 벡터 인덱스와 최신 버전의 검색 기준선을 확인.
 
 ### M3 검색 경로 · Multi-hop
@@ -23,7 +23,7 @@
 
 ### M4 근거 검증 · 보류
 
-- [x] M4 [근거 검증 코드](lineage/verify.py)와 [근거·보류 기준](docs/evidence-and-validation.md)을 공개.
+- [x] M4 [근거 검증 코드](src/lineage/verify.py)와 [근거·보류 기준](docs/evidence-and-validation.md)을 공개.
 - [ ] M4 최신 버전의 실제 답변에서 정확한 근거 인용과 근거 부족·충돌 보류를 검증.
 
 ### M5 RAGAS
@@ -33,12 +33,12 @@
 
 ### M6 Guardrails
 
-- [x] M6 [안전 검사 코드](lineage/guardrails.py)와 검사 불가·범위 밖 구분을 공개.
+- [x] M6 [안전 검사 코드](src/lineage/guardrails.py)와 검사 불가·범위 밖 구분을 공개.
 - [ ] M6 최신 정책의 정상·범위 밖·위험 사례에서 입력·출력 레일 판정과 오탐·미탐을 기록.
 
 ### M7 Supervisor · Langfuse
 
-- [x] M7 [워크플로](lineage/workflow.py)와 [추적 코드](lineage/tracing.py)를 공개.
+- [x] M7 [워크플로](src/lineage/workflow.py)와 [추적 코드](src/lineage/tracing.py)를 공개.
 - [ ] M7 최신 버전의 실제 요청에서 실패와 수정 후 경로의 Langfuse 추적을 확인.
 
 ### M8 Streamlit · README
@@ -53,7 +53,7 @@
 - 합성 데모 질문 및 예시: docs/index.html
 - 재현 가능한 공개 오프라인 검사: scripts/test_portfolio_offline.py
 - 과거 RAGAS 요약: README.md#evaluation
-- Guardrails 구현 코드: lineage/guardrails.py
+- Guardrails 구현 코드: src/lineage/guardrails.py
 - 출처·근거 검증 기준: docs/evidence-and-validation.md
 
 ## 일지

@@ -16,5 +16,9 @@ dependencies = [
     "tiktoken",       # 청크 토큰 수
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "lineage"
