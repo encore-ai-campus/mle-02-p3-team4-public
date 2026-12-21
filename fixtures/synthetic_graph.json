@@ -1,0 +1,35 @@
+{
+  "papers": {
+    "seed": "가상 최신 연구",
+    "bridge": "가상 중간 연구",
+    "root": "가상 기초 연구"
+  },
+  "edges": [
+    {
+      "citing": "seed",
+      "cited": "bridge",
+      "labels": [
+        "EXTENDS"
+      ],
+      "sentences": [
+        {
+          "cid": "seed>bridge#0",
+          "text": "합성 예시: 최신 연구는 중간 연구의 검증 절차를 확장한다."
+        }
+      ]
+    },
+    {
+      "citing": "bridge",
+      "cited": "root",
+      "labels": [
+        "USES"
+      ],
+      "sentences": [
+        {
+          "cid": "bridge>root#0",
+          "text": "합성 예시: 중간 연구는 기초 연구의 분류 기준을 사용한다."
+        }
+      ]
+    }
+  ]
+}

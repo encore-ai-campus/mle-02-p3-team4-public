@@ -1,0 +1,20 @@
+[project]
+name = "paper-lineage-graphrag"
+version = "0.1.0"
+description = "RAG·LLM 논문 인용 계보 GraphRAG"
+requires-python = ">=3.12"
+dependencies = [
+    "certifi",
+    "langfuse>=5",
+    "langgraph>=1.0",
+    "nemoguardrails>=0.25",
+    "neo4j>=5",
+    "openai>=1.0",
+    "pypdf>=5",       # 본문 추출 (scripts/load_fulltext.py)
+    "ragas==0.4.4",   # 평가 전용 (scripts/ragas_eval.py)
+    "streamlit>=1.40",
+    "tiktoken",       # 청크 토큰 수
+]
+
+[tool.uv]
+package = false
