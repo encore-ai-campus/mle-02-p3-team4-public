@@ -4,6 +4,7 @@
 
 ```bash
 uv sync --locked
+uv run --locked python -B scripts/preflight.py --offline
 uv run --locked python -B scripts/test_portfolio_offline.py
 uv run --locked streamlit run demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
@@ -11,6 +12,14 @@ uv run --locked streamlit run demo.py --server.address 127.0.0.1 --browser.gathe
 - 의존성이 설치된 뒤 예제 화면은 외부 모델, API 키, Neo4j, 원본 논문이 필요하지 않습니다.
 - 화면의 질문과 구절은 합성 자료입니다. 실제 출처 추적이나 모델 답변 성능을 입증하는 화면이 아닙니다.
 - 로컬에서 배치 결과를 만들더라도 이 저장소의 Git 이력에 저장하지 않습니다.
+
+## 선택: 공개 논문 판본 비교
+
+직접 받은 arXiv v4와 NAACL판 PDF의 체크섬을 확인한 뒤 같은 인용이 어느 판본에 있는지 점검할 수 있습니다. 논문 파일은 이 저장소에 포함하지 않으며, 이 도구는 모델·DB에 접속하거나 원문을 출력하지 않습니다.
+
+```bash
+uv run --locked python -B scripts/audit_replug_editions.py --preprint ./arxiv-v4.pdf --publication ./naacl.pdf
+```
 
 ## 2. 실시간 실험은 깃허브 공개본과 분리
 

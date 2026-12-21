@@ -1,6 +1,6 @@
 """시연·평가 전에 돌리는 점검. 읽기만 하고 OpenAI 는 부르지 않는다(키가 있는지만 본다). 비밀값은 출력하지 않는다.
 
-  python3 -S scripts/preflight.py --offline     # .env·의존성·DB 없이 저장 자료만 확인
+  uv run --locked python -B scripts/preflight.py --offline  # 공개 합성 데모만 확인
   uv run python scripts/preflight.py            # 전부
   uv run python scripts/preflight.py --no-db    # DB 접속 없이 (.env·저장 답·문서만)
 
@@ -55,9 +55,39 @@ def check_fallback(items: list, demo_questions=None) -> list:
     return rows
 
 
+def check_public_offline(root: Path = ROOT) -> list:
+    """Check the public fixture through the actual demo resolver; no provider."""
+    from demo import find_paths
+
+    path = root / "fixtures" / "synthetic_graph.json"
+    try:
+        if path.is_symlink() or path.parent.is_symlink():
+            raise ValueError("symbolic fixture links are not allowed")
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        papers, edges = payload["papers"], payload["edges"]
+        if not isinstance(papers,dict) or not isinstance(edges,list):
+            raise ValueError("invalid synthetic schema")
+        if len(papers)<3 or not all(k in papers for k in ("seed","bridge","root")):
+            raise ValueError("required synthetic nodes missing")
+        found = find_paths("seed","root",payload)
+        reverse = find_paths("root","seed",payload)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as e:
+        return [("Synthetic fixture", NG, f"Invalid or missing fixture: {type(e).__name__}.")]
+    expected = any(row["paper_ids"]==["seed","bridge","root"] for row in found)
+    return [("Synthetic fixture",OK,f"{len(papers)} papers, {len(edges)} edges."),
+            ("Source-linked direction",OK if expected and not reverse else NG,
+             "Forward two steps checked; reverse must not qualify.")]
+
+
 def check_offline(root: Path = ROOT) -> list:
     """시연 정의와 공개 저장 자료만 읽는다."""
-    from make_demo_fallback import DEMO
+    try:
+        from make_demo_fallback import DEMO
+    except ModuleNotFoundError as e:
+        if e.name != "make_demo_fallback":
+            raise
+        return [("Legacy evaluation package", NG,
+                 "Historical demos and evaluator inputs are not distributed in this public edition.")]
 
     def nonblank(value):
         return isinstance(value, str) and bool(value.strip())
@@ -173,20 +203,25 @@ def exit_code(rows: list) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--offline", action="store_true", help=".env·DB·API 없이 저장 자료만 확인한다")
+    mode.add_argument("--offline", action="store_true", help="Check the public synthetic demo without .env, DB, or provider.")
     mode.add_argument("--no-db", action="store_true", help="DB 에 접속하지 않는다")
     ap.add_argument("--require-body", action="store_true", help="최종 평가: 논문·인용 벡터 전체 및 시드 33편 본문 필수")
     args = ap.parse_args(argv)
     if args.require_body and (args.no_db or args.offline):
         ap.error("--require-body 는 DB 접속이 필요합니다.")
     if args.offline:
-        rows = check_offline()
+        rows = check_public_offline()
         print(render(rows))
-        print("저장 자료만 확인했습니다. .env·DB·OpenAI 및 현재 라이브 동작은 확인하지 않았습니다.")
+        print("Public synthetic check only; no DB, provider, or live validation.")
         return exit_code(rows)
+    legacy = check_offline()
+    if exit_code(legacy):
+        print(render(legacy))
+        print("Live readiness not verified; credentials and services were not accessed.")
+        return 1
     from lineage import config
     config.load_env()
-    rows = check_env() + check_offline()
+    rows = check_env() + legacy
     if not args.no_db:
         try:
             from lineage import graph
