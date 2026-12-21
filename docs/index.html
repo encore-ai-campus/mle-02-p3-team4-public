@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>논문 계보 GraphRAG · Streamlit 시연</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fe;color:#172541;font:16px/1.55 system-ui,sans-serif}
+header,main{max-width:900px;margin:auto;padding:12px 20px}header{padding-top:24px}h1{font-size:clamp(24px,5vw,37px);margin:.25em 0}p{margin:.3em 0}
+.badge{display:inline-block;background:#e3ecff;border-radius:16px;color:#18428b;font-size:12px;font-weight:700;padding:4px 10px}
+#boot{font-size:.92rem;padding-bottom:10px}#root{min-height:680px;border:1px solid #dce5f4;border-radius:15px;background:white;overflow:hidden}
+</style></head><body>
+<header><span class="badge">브라우저에서 실행되는 Streamlit</span><h1>논문 계보 GraphRAG</h1>
+<p>중간 연구를 거치는 인용 경로와 각 단계의 근거를 확인합니다. 가상 자료만 사용하며 API나 데이터베이스에는 연결하지 않습니다.</p></header>
+<main><p id="boot" role="status" aria-live="polite">첫 실행에서 브라우저용 Python을 내려받습니다. 잠시만 기다려 주세요.</p>
+<div id="root" aria-label="Streamlit 합성 인용 경로 도구"></div><noscript>이 시연에는 JavaScript가 필요합니다.</noscript></main>
+<script type="text/plain" id="python-source">
+import streamlit as st
+from collections import defaultdict
+import re
+
+DEPTH, WIDTH, FANOUT, ANCHORS = 3, 24, 10, 6
+
+SPECIFIC = {"CRITIQUES", "CONTRASTS", "OUTPERFORMS", "EXTENDS", "USES", "COMPARES", "CITES_FINDING"}
+
+def link_score(edge, anchors, words, tokenize):
+    original = " ".join(s["text"] for s in edge.get("sentences", ()))
+    related = words.intersection(tokenize((edge.get("title") or "") + " " + original))
+    return (int(edge["neighbor"] in anchors), int(bool(original)), len(related),
+            int(bool(SPECIFIC.intersection(edge.get("labels") or ()))))
+
+def bounded_paths(anchors, words, tokenize, fetch):
+    """각 출발점의 첫 연결 경로를 분산한다. 순환 경로, 무증거 인용 단정은 만들지 않는다."""
+    starts = tuple(dict.fromkeys(anchors))[:ANCHORS]
+    targets = set(starts)
+    walk = [((x,), (), (0, 0, 0)) for x in starts]
+    output, visited = [], {}
+    for _ in range(DEPTH):
+        pending = sorted({nodes[-1] for nodes, _, _ in walk}.difference(visited))
+        if pending:
+            for pid in pending:
+                visited[pid] = []
+            for edge in fetch(pending):
+                if edge["anchor"] in visited:
+                    visited[edge["anchor"]].append(edge)
+        proposals = []
+        for nodes, hops, quality in walk:
+            edges = [e for e in visited.get(nodes[-1], ()) if e["neighbor"] not in nodes]
+            edges.sort(key=lambda e: (*(-v for v in link_score(e, targets, words, tokenize)), e["citing"], e["cited"]))
+            for e in edges[:FANOUT]:
+                _, cited_evidence, lexical, relation = link_score(e, targets, words, tokenize)
+                new_quality = tuple(a + b for a, b in zip(quality, (cited_evidence, lexical, relation)))
+                proposals.append((nodes + (e["neighbor"],), hops + (e,), new_quality))
+        proposals.sort(key=lambda item: (
+            -int(item[0][-1] in targets), -item[2][0], -item[2][1], -item[2][2], item[0],
+            tuple((e["citing"], e["cited"]) for e in item[1]),
+        ))
+        walk = []
+        family = defaultdict(int)
+        for item in proposals:
+            # 한 첫 연결이 전체 폭을 차지하지 못하게 한다.
+            signature = item[0][:2]
+            if family[signature] >= 2:
+                continue
+            family[signature] += 1
+            walk.append(item)
+            if len(walk) == WIDTH:
+                break
+        output.extend(walk)
+    output.sort(key=lambda item: (
+        -int(item[0][-1] in targets), -int(item[2][0] == len(item[1])),
+        -int(len(item[1]) > 1), -item[2][1], -item[2][2], len(item[1]), item[0],
+    ))
+    return [{"paper_ids": list(nodes),
+             "hops": [{"id": f"E:{e['citing']}>{e['cited']}", "citing": e["citing"], "cited": e["cited"],
+                       "traversed_with_citation": e["anchor"] == e["citing"],
+                       "sentences": e["sentences"], "context_status": "linked" if e["sentences"] else "unverified"}
+                      for e in hops]}
+            for nodes, hops, _ in output]
+
+GRAPH = {'papers': {'seed': '가상 최신 연구', 'bridge': '가상 중간 연구', 'root': '가상 기초 연구'}, 'edges': [{'citing': 'seed', 'cited': 'bridge', 'labels': ['EXTENDS'], 'sentences': [{'cid': 'seed>bridge#0', 'text': '합성 예시: 최신 연구는 중간 연구의 검증 절차를 확장한다.'}]}, {'citing': 'bridge', 'cited': 'root', 'labels': ['USES'], 'sentences': [{'cid': 'bridge>root#0', 'text': '합성 예시: 중간 연구는 기초 연구의 분류 기준을 사용한다.'}]}]}
+
+def citation_chain(anchor,target):
+    records=[]
+    for edge in GRAPH["edges"]:
+        a,b=edge["citing"],edge["cited"]
+        for start,next_id in ((a,b),(b,a)):
+            records.append({**edge,"anchor":start,"neighbor":next_id,"title":GRAPH["papers"][next_id]})
+    found=bounded_paths([anchor],set(),lambda s: set(re.findall("[a-z]+",s.lower())),
+                        lambda ids:[r for r in records if r["anchor"] in ids])
+    return [p for p in found if len(p["hops"])==2 and p["paper_ids"][-1]==target and all(
+        h["traversed_with_citation"] is True and any(
+            c["cid"].startswith(h["citing"]+">"+h["cited"]+"#") and c["text"].strip()
+            for c in h["sentences"]) for h in p["hops"])]
+
+st.subheader("읽기 경로 찾기")
+st.caption("합성 논문 세 편으로 실제 경로 탐색 코드를 실행합니다. 실재 논문의 답변이나 성능 점수는 아닙니다.")
+papers=GRAPH["papers"]
+with st.form("path"):
+    a=st.selectbox("출발 논문",list(papers),index=0,format_func=papers.get)
+    b=st.selectbox("도착 논문",list(papers),index=2,format_func=papers.get)
+    run=st.form_submit_button("두 단계 인용 경로 찾기",type="primary")
+if run:
+    paths=citation_chain(a,b)
+    if not paths:
+        st.warning("두 단계 모두에서 확인할 수 있는 정방향 인용 경로가 없습니다.")
+    for path in paths:
+        st.success(" → ".join(papers[k] for k in path["paper_ids"]))
+        for i,hop in enumerate(path["hops"],1):
+            st.markdown(f"**{i}단계 · {papers[hop['citing']]} → {papers[hop['cited']]}**")
+            st.write(hop["sentences"][0]["text"])
+
+</script>
+<script type="module">
+const root = document.getElementById("root");
+const status = document.getElementById("boot");
+try {
+  const {mount} = await import("https://cdn.jsdelivr.net/npm/@stlite/browser@0.85.1/build/stlite.js");
+  const watch = new MutationObserver(() => {
+    if (root.textContent.includes("출발 논문")) { status.hidden = true; watch.disconnect(); }
+  });
+  watch.observe(root,{subtree:true,childList:true,characterData:true});
+  mount(document.getElementById("python-source").textContent.trim(),root);
+  setTimeout(() => {if (!status.hidden) status.textContent = "로딩이 오래 걸립니다. 브라우저에서 WebAssembly와 외부 정적 파일이 허용됐는지 확인해 주세요.";},45000);
+} catch { status.textContent = "시연을 시작하지 못했습니다. 연결을 확인한 뒤 새로고침해 주세요."; }
+</script>
+</body></html>
