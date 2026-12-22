@@ -23,7 +23,8 @@
     <rect x="48" y="116" width="230" height="106" rx="15" fill="#142E44" stroke="#466279"/>
     <rect x="355" y="116" width="230" height="106" rx="15" fill="#143933" stroke="#8CE2C7" stroke-width="1.6"/>
     <rect x="662" y="116" width="230" height="106" rx="15" fill="#142E44" stroke="#466279"/>
-    <path d="M290 169h51m256 0h51" stroke="#8CE2C7" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <path d="M290 169h51" stroke="#8CE2C7" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <path d="M597 169h51" stroke="#8CE2C7" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow)"/>
     <g font-size="13" font-weight="650" letter-spacing="2">
       <text x="70" y="148" fill="#AAC9DC">01 · START</text>
       <text x="377" y="148" fill="#A1EDD4">02 · BRIDGE</text>
