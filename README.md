@@ -148,14 +148,14 @@ Paper Lineage GraphRAG는 RAG·LLM 분야 논문을 대상으로 **관련 후보
 
 - **상황:** Self-RAG를 읽고 기초 논문 REALM까지 이어서 읽으려는데, 중간에 읽을 논문을 모릅니다.
 - **입력:** “Self-RAG에서 REALM까지 중간 논문 하나를 거치는 정방향 인용 경로 하나와, 각 인용 구절을 보여 주세요.”
-- **예상 답변:** **Self-RAG → RAG → REALM**을 따라 읽을 수 있습니다. [Self-RAG 1쪽](https://arxiv.org/pdf/2310.11511v1#page=1)은 검색한 문서를 모델 입력에 더하는 방식을 설명하며 RAG를 인용합니다. [RAG 4쪽, §2.4](https://proceedings.neurips.cc/paper_files/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf#page=4)는 학습 중 문서 인덱스를 갱신하는 비용을 설명하며 REALM을 인용합니다.
+- **예상 답변:** **Self-RAG → RAG → REALM**을 따라 읽을 수 있습니다. [Self-RAG 1쪽](https://arxiv.org/pdf/2310.11511v1#page=1)은 검색한 문서를 모델 입력에 더하는 방식을 설명하며 RAG를 인용합니다. [RAG arXiv v1 PDF 4쪽, §2.4](https://arxiv.org/pdf/2005.11401v1#page=4)는 학습 중 문서 인덱스를 갱신하는 비용을 설명하며 REALM을 인용합니다.
 - **확인 범위:** 로컬 인용 화면에서 경로와 연결별 구절이 표시됐고, 두 구절을 각각 공개 PDF와 대조했습니다. 가능한 경로 중 하나이며 기술의 계승이나 영향이 입증됐다는 뜻은 아닙니다.
 
 ### ③ 공통 참고문헌 찾기 · 서로 다른 인용 맥락 비교
 
 - **상황:** Self-RAG와 DPR을 비교하며, 두 논문이 같은 선행 연구를 어떻게 다르게 소개하는지 정리하고 싶습니다.
 - **입력:** “Self-RAG와 DPR이 공통으로 인용한 검색 증강 연구를 한 편 찾고, 각각 왜 언급했는지 알려 주세요.”
-- **예상 답변:** **공통으로 인용한 논문 중 하나는 REALM**입니다. [Self-RAG 1쪽](https://arxiv.org/pdf/2310.11511v1#page=1)은 검색 문서를 모델 입력에 보태는 선행 연구로 설명합니다. [DPR 8쪽, §5](https://arxiv.org/pdf/2004.04906#page=8)는 별도의 사전학습을 거친 비교 대상으로 언급합니다.
+- **예상 답변:** **공통으로 인용한 논문 중 하나는 REALM**입니다. [Self-RAG 1쪽](https://arxiv.org/pdf/2310.11511v1#page=1)은 검색 문서를 모델 입력에 보태는 선행 연구로 설명합니다. [DPR 8쪽, §6.2](https://arxiv.org/pdf/2004.04906#page=8)는 별도의 사전학습을 거친 비교 대상으로 언급합니다.
 - **확인 범위:** 두 공개 원문에서 인용을 확인한 예상 결과입니다. 앱에서 이 질문으로 공통 인용 검색과 답변 생성을 실행한 결과는 아닙니다. 관계는 **Self-RAG → REALM ← DPR**이며, 정방향 연속 2홉과 별개입니다.
 
 ### ④ 인용 구절 확인 보류 · 관계는 있지만 저장 구절이 없는 경우
@@ -378,7 +378,9 @@ uv run --locked python -B scripts/test_portfolio_offline.py
 | 연결 | 대조한 원문과 위치 | 확인한 인용 맥락 |
 |---|---|---|
 | Self-RAG → RAG | [Self-RAG arXiv v1, PDF 1쪽, 서론](https://arxiv.org/pdf/2310.11511v1#page=1) | 검색한 문서를 입력에 더하는 방식을 설명하면서 Lewis 등의 RAG를 인용합니다. |
-| RAG → REALM | [RAG NeurIPS 2020 공개판, PDF 4쪽, §2.4](https://proceedings.neurips.cc/paper_files/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf#page=4) | 학습 중 문서 인코더를 바꾸면 인덱스를 다시 갱신해야 한다는 비용을 설명하며 REALM을 인용합니다. |
+| RAG → REALM | [RAG arXiv v1, PDF 4쪽, §2.4](https://arxiv.org/pdf/2005.11401v1#page=4) | 학습 중 문서 인코더를 바꾸면 인덱스를 다시 갱신해야 한다는 비용을 설명하며 REALM을 인용합니다. |
+
+RAG의 저장 구절은 위 arXiv v1의 인용 번호와 일치합니다. [NeurIPS 공개판 4쪽](https://proceedings.neurips.cc/paper_files/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf#page=4)에도 같은 요지의 문장이 있지만 참고문헌 번호는 다릅니다.
 
 이 사례는 지정된 경로의 방향과 연결별 인용 근거를 직접 대조한 결과입니다. 전체 경로의 판본 대조, 생성 답변 정확도, 벡터 검색이나 RAGAS 실측으로는 계산하지 않습니다.
 
