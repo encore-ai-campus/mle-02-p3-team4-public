@@ -366,4 +366,5 @@ uv run --locked python -B scripts/test_portfolio_offline.py
 |---|---|
 | [근거 검증과 평가 기준](docs/evidence-and-validation.md) | 인용 관계·문장·주장 지원의 구분, 비교 평가 계약 |
 | [설치·재현·실시간 준비](docs/reproduction-and-pilot.md) | 합성 데모와 테스트, 별도 DB·유료 소량 검증 전 확인 사항 |
+| [12/16 RAGAS 평가 보고서](docs/ragas-report.md) | 과거 두 실행의 유형별 분모·보류·점수 및 최신 실측과의 구분 |
 | [개발 기록과 공개 범위](docs/project-decisions-and-release.md) | 질문 설계 결정, 실패·검증의 범위, 공개·비공개 기준 |
