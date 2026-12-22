@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="282" viewBox="0 0 940 282" role="img" aria-labelledby="title desc">
+  <title id="title">Self-RAG to RAG to REALM</title>
+  <desc id="desc">Three paper cards connected by two directed citation arrows. Each arrow has a separate source link in the README.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#122D43"/><stop offset="1" stop-color="#091927"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.1" fill="#91BCDA" opacity=".17"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="m2 2 7 4-7 4" fill="none" stroke="#8CE2C7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="940" height="282" rx="25" fill="url(#bg)"/>
+  <rect x="1" y="1" width="938" height="280" rx="24" fill="none" stroke="#375269"/>
+  <path d="M465 1h450a24 24 0 0 1 24 24v230a26 26 0 0 1-26 26H465z" fill="url(#dots)"/>
+  <path d="M757 0c-20 76 42 117 122 124s48 96 15 158M791 0c-23 60 27 95 94 100s67 86 56 122" fill="none" stroke="#8CE2C7" opacity=".095"/>
+  <g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+    <rect x="48" y="35" width="8" height="8" rx="2" fill="#8CE2C7"/>
+    <text x="69" y="44" fill="#BFD7E8" font-size="15" font-weight="650" letter-spacing="2.2">A READING PATH</text>
+    <text x="48" y="83" fill="#F3F9FF" font-size="31" font-weight="700">Follow the citations.</text>
+    <rect x="48" y="116" width="230" height="106" rx="15" fill="#142E44" stroke="#466279"/>
+    <rect x="355" y="116" width="230" height="106" rx="15" fill="#143933" stroke="#8CE2C7" stroke-width="1.6"/>
+    <rect x="662" y="116" width="230" height="106" rx="15" fill="#142E44" stroke="#466279"/>
+    <path d="M290 169h51m256 0h51" stroke="#8CE2C7" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <g font-size="13" font-weight="650" letter-spacing="2">
+      <text x="70" y="148" fill="#AAC9DC">01 · START</text>
+      <text x="377" y="148" fill="#A1EDD4">02 · BRIDGE</text>
+      <text x="684" y="148" fill="#AAC9DC">03 · FOUNDATION</text>
+    </g>
+    <g fill="#F3F9FF" font-size="35" font-weight="720">
+      <text x="70" y="194">Self-RAG</text>
+      <text x="377" y="194">RAG</text>
+      <text x="684" y="194">REALM</text>
+    </g>
+    <path d="M48 240h844" stroke="#436176" opacity=".70"/>
+    <text x="48" y="262" fill="#BFD7E8" font-size="14" letter-spacing=".6">2 citations. A separate source for each.</text>
+  </g>
+</svg>
