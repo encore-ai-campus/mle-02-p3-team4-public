@@ -4,7 +4,7 @@
 
 [**브라우저 데모 열기 ↗**](https://encore-ai-campus.github.io/mle-02-p3-team4-public/) · [실제 질문](#features) · [실행 구조](#langgraph) · [평가 결과](#evaluation)
 
-![인용 경로 표지. Self-RAG에서 RAG를 거쳐 REALM으로 이어지는 두 인용 관계.](docs/assets/citation-path-cover.svg)
+![인용 경로 표지. Self-RAG에서 RAG를 거쳐 REALM으로 이어지는 두 인용 관계.](https://raw.githubusercontent.com/encore-ai-campus/mle-02-p3-team4-public/f1ccfb0cda40f41dbde0c4b3b1e95a819c192772/docs/assets/citation-path-cover.svg)
 
 ## 한 번의 질문으로 보는 결과
 
