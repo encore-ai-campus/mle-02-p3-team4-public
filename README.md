@@ -1,22 +1,25 @@
-<h1 align="center">Paper Lineage GraphRAG</h1>
+# Paper Lineage GraphRAG
 
-<p align="center"><strong>논문 두 편 사이에 무엇을 더 읽으면 좋을지, 원문 근거와 함께 보여줍니다.</strong></p>
+**논문 두 편 사이에 읽을 연구를 찾아주고, 왜 연결되는지 원문에서 확인할 수 있게 해줍니다.**
 
-<p align="center">
-  <a href="https://encore-ai-campus.github.io/mle-02-p3-team4-public/"><strong>브라우저에서 바로 체험하기 ↗</strong></a> ·
-  <a href="#features">실제 질문과 결과</a> ·
-  <a href="#langgraph">실행 구조</a> ·
-  <a href="#evaluation">평가 결과</a>
-</p>
+[**브라우저 데모 열기 ↗**](https://encore-ai-campus.github.io/mle-02-p3-team4-public/) · [실제 질문](#features) · [실행 구조](#langgraph) · [평가 결과](#evaluation)
 
-## 처음 보는 분이라면
+![인용 경로 표지. Self-RAG에서 RAG를 거쳐 REALM으로 이어지는 두 인용 관계.](docs/assets/citation-path-cover.svg)
 
-> **“최근 논문에서 기초 논문까지 따라 읽으려면, 중간에 뭘 읽으면 좋을까요?”**
+## 한 번의 질문으로 보는 결과
 
-**Self-RAG → RAG → REALM**. 중간에 읽을 논문으로 **RAG**가 나옵니다. 화살표는 *누가 누구를 인용했는지* 보여주고, 화살표마다 원문 구절과 출처가 따로 붙습니다. 연결은 있어도 저장된 구절을 못 찾았다면 그 사실을 알려줍니다. [실제 원문 두 곳 확인](#local-citation-check)
+> **“Self-RAG를 읽고 있는데, REALM까지 이어서 읽으려면 중간에 어떤 논문을 보면 좋을까요?”**
+
+| 화면에서 보는 것 | 실제 확인한 예 |
+| :--- | :--- |
+| **중간에 읽을 논문** | **RAG** |
+| **인용 방향** | Self-RAG가 RAG를 인용하고, RAG가 REALM을 인용 |
+| **원문 근거** | [첫 번째 인용 구절의 위치](https://arxiv.org/pdf/2310.11511v1#page=1) · [두 번째 인용 구절의 위치](https://arxiv.org/pdf/2005.11401v1#page=4) |
+
+[실제 원문 대조 과정](#local-citation-check)에서는 두 화살표에 각각 맞는 구절이 붙는지 확인했습니다. 저장 구절이 없는 경우에는 그 사실을 안내합니다.
 
 > [!TIP]
-> 설치 없이 열리는 공개 데모는 **가상 논문 3편**으로 같은 원리를 보여줍니다. 실제 논문 조회나 모델 답변은 실행하지 않습니다.
+> **공개 브라우저 데모는 가상 논문 3편으로 체험합니다.** 설치나 API 키가 필요 없으며, 실제 논문 검색이나 모델 답변은 실행하지 않습니다.
 
 ### 원하는 내용으로 바로 가기
 
