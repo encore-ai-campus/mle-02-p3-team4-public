@@ -4,10 +4,57 @@
 
 <p align="center">
   <a href="#demo"><strong>데모 실행</strong></a> ·
-  <a href="#architecture">시스템 설계</a> ·
+  <a href="#langgraph"><strong>LangGraph 실행 구조</strong></a> ·
   <a href="#evidence">답변과 근거</a> ·
   <a href="#evaluation">검색 품질 평가</a>
 </p>
+
+---
+
+<a name="langgraph"></a>
+## LangGraph 실행 구조
+
+**질문을 넣으면 규칙 기반 Supervisor가 검색, 보강, 초안 작성, 검증 중 다음에 할 일을 고릅니다.** 각 작업이 끝나면 결과를 보고 다시 판단합니다. 근거가 부족한데도 답을 내는 일직선 구조가 아닙니다.
+
+```mermaid
+flowchart TD
+    Q["① Streamlit · 사용자 질문"] --> I{"입력 안전 검사"}
+    I -->|통과| S{"② LangGraph Supervisor<br/>다음 작업 선택"}
+    I -->|차단| B["차단 안내"]
+
+    S -->|첫 검색 또는 검색 확대| R["검색<br/>논문·인용 문맥·본문 근거"]
+    S -->|중간 논문이 필요할 때| P["계획<br/>인용 경로와 근거 보강"]
+    S -->|새 답변 또는 수정| W["초안 작성<br/>선택한 문서 안전 검사 후 생성"]
+    S -->|초안이 준비되면| V["검증<br/>주장과 인용 구절 대조"]
+
+    R -.-> S
+    P -.-> S
+    W -.-> S
+    V -.-> S
+
+    S -->|종료 판단| O{"③ 결과 정리<br/>답변이 있을 때 출력 안전 검사"}
+    O -->|근거·안전 검사 통과| A["답변과 출처 표시"]
+    O -->|근거 부족 또는 범위 밖| H["답변 보류"]
+    O -->|문서 또는 출력 차단| B
+
+    classDef entry fill:#eef5ff,stroke:#4a6aa3,color:#182d50
+    classDef supervisor fill:#ede9fe,stroke:#7454b7,color:#31224f,stroke-width:2px
+    classDef worker fill:#f2f6fb,stroke:#6481a4,color:#1e334e
+    classDef success fill:#e7f8ef,stroke:#39795e,color:#173f2f
+    classDef stop fill:#fff1df,stroke:#a46a29,color:#583312
+    class Q,I,O entry
+    class S supervisor
+    class R,P,W,V worker
+    class A success
+    class B,H stop
+```
+
+- **실선**은 다음 작업, **점선**은 Supervisor로 돌아오는 흐름입니다. 예를 들어 첫 검색의 근거가 부족하면 조건에 따라 하이브리드로 한 번 더 찾고, 초안 검증에 실패하면 정해진 한도 안에서만 다시 작성합니다.
+- **서로 다른 두 그래프:** LangGraph는 *어떤 작업을 다음에 실행할지*, Neo4j는 *어느 논문이 어느 논문을 인용했는지*를 다룹니다.
+- **코드:** [실행 흐름](src/lineage/workflow.py#L132-L150) · [Supervisor 분기 규칙](src/lineage/agents.py#L46-L88) · [주장 검증](src/lineage/verify.py) · [NeMo 가드레일](src/lineage/guardrails.py)
+
+> [!NOTE]
+> 위 그림은 **실시간 질문 모드의 설계**입니다. 공개 합성 데모는 가상 논문으로 인용 2홉을 확인하는 화면이며, 모델 답변이나 외부 가드레일을 실행하지 않습니다.
 
 ---
 
@@ -17,18 +64,7 @@
 
 RAG·LLM 논문을 조사할 때 관련 논문을 나열하는 대신, 누가 누구를 인용했는지 방향을 따라가고 두 단계의 근거를 각각 확인합니다.
 
-```mermaid
-flowchart LR
-    A["가상 최신 연구"] -->|1단계 인용| B["가상 중간 연구"]
-    B -->|2단계 인용| C["가상 기초 연구"]
-    classDef paper fill:#eff6ff,stroke:#4f70b0,color:#132b50
-    classDef bridge fill:#ede9fe,stroke:#7353ba,color:#322052
-    class A,C paper
-    class B bridge
-```
-
-> [!NOTE]
-> **API·DB 없이 실행하는 합성 데모입니다.** 위 그림의 논문은 가상입니다. 실제 경로 탐색 코드를 돌려보는 예제로, 실재 논문의 관계나 최신 모델 답변을 검증한 것은 아닙니다.
+**공개 시연 예시:** 가상 최신 연구 → 중간 연구 → 기초 연구. 인용선 두 개와 각 인용의 근거를 확인할 수 있습니다.
 
 | 구분 | 지금 볼 수 있는 것 |
 |---|---|
@@ -47,7 +83,7 @@ flowchart LR
 **구현과 검증**
 
 5. [데이터·전처리·그래프 구조](#data)
-6. [시스템 아키텍처와 검색 흐름](#architecture)
+6. [LangGraph 실행 구조](#langgraph) · [단계별 검색 방식](#architecture)
 7. [기술 스택과 저장소 구조](#stack)
 8. [답변과 인용 근거: 표시·검증·보류](#evidence)
 9. [검색 품질 평가와 결과](#evaluation)
@@ -148,37 +184,15 @@ flowchart LR
 <a name="architecture"></a>
 ## 6. 시스템 아키텍처와 검색 흐름
 
-### 라이브 아키텍처
+### 단계별로 하는 일
 
-```mermaid
-flowchart TD
-    Q["Streamlit 질문"] --> I{"NeMo 입력 검사"}
-    I -->|차단| B["차단 또는 보류 표시"]
-    I -->|통과| S{"LangGraph Supervisor"}
-    S -->|검색| R["Neo4j 그래프·벡터·하이브리드"]
-    R --> S
-    S -->|계획| P["중간 논문과 추가 검색"]
-    P --> S
-    S -->|초안| A["검색 근거 검사 후 답변 작성"]
-    A --> S
-    S -->|검증| V["답변 주장과 인용 구절 대조"]
-    V --> S
-    S -->|종료| O["NeMo 출력 검사"]
-    O --> F["근거가 붙은 답변 또는 보류"]
-    S -.-> T["설정 시 Langfuse 실행 추적"]
-    classDef orchestrator fill:#ede9fe,stroke:#7353ba,color:#322052
-    classDef processing fill:#eff6ff,stroke:#4f70b0,color:#132b50
-    classDef output fill:#ecfdf5,stroke:#397b60,color:#173c32
-    class S orchestrator
-    class I,R,P,A,V,O processing
-    class B,F output
-```
+[상단 LangGraph 도식](#langgraph)의 분기와 검색 방식을 아래에 나눠 설명합니다. Langfuse 추적은 설정했을 때만 별도로 기록합니다.
 
 1. **입력·라우팅:** 질문의 범위와 요청을 확인하고 Supervisor가 검색·계획·추론·검증 중 다음 단계를 결정합니다.
 2. **검색:** Neo4j 인용 그래프에서 관계를 탐색하고, 구성된 벡터 인덱스와 단어 검색은 관련 구절을 찾는 데 사용합니다.
 3. **후보 선택:** 그래프·텍스트 후보를 합칠 때 후보 순위를 결합하고 필요하면 재순위화합니다. 중간 논문이 빠진 질문은 추가 검색을 계획할 수 있습니다.
 4. **초안·근거 대조:** 지정된 문장으로 초안을 만들고, 각 주장의 주체와 인용 쌍이 선택한 근거에 맞는지 확인합니다.
-5. **출력·추적:** 답 또는 보류를 표시합니다. 안전 검사·추적은 서비스 설정에 따라 실행하며, 검사 실패는 통과·차단과 구분합니다.
+5. **출력·추적:** 답변 후보가 있을 때 출력 안전 검사를 하고, 답변·보류·차단 상태를 구분해 표시합니다. 안전 검사 실행 오류는 정상 통과나 정책상 차단과 다릅니다.
 
 | 검색 방식 | 우선 쓰는 경우 | 주의할 점 |
 |---|---|---|
