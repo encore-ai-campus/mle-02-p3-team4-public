@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 import streamlit as st                                              # 화면 표시
 
 from . import config, tracing                              # 표시 상한과 문장 정렬
-from .evidence import claim_entries, shown_sentences, where                        # 근거 문장과 본문 위치
+from .evidence import claim_entries, shown_sentences, where, unique_pages, source_text          # 근거 문장과 본문 위치
 
 LABEL_KO = {"CRITIQUES": "한계 지적", "CONTRASTS": "차별화", "OUTPERFORMS": "성능 우위", "COMPARES": "비교",
             "EXTENDS": "확장", "USES": "사용", "CITES_FINDING": "발견 인용", "BACKGROUND": "배경",
@@ -62,7 +62,32 @@ def show_sentences(sentences, urls):
         cid = sentence["cid"]
         url = urls.get(cid.split(">")[0])
         source = f" · [원문 논문]({url})" if url else ""
-        st.caption(f"인용 문장 `{cid}`{source}  \n{sentence['text'][:600]}")
+        if sentence.get("ko"):
+            st.caption(f"인용 문장 `{cid}`{source} · Claude 번역·사람 검토 전")
+            st.text(sentence["ko"])
+            with st.expander("영어 원문"):
+                st.text(sentence["text"])
+        else:
+            st.caption(f"인용 문장 `{cid}`{source}  \n{sentence['text'][:600]}")
+
+
+# ==============================================================
+# 화면에 보일 인용 문장에 DB의 번역을 붙인다. 번역이 없거나 읽지 못하면 영어만 보인다.
+# 입력: 읽기 세션, 답변 상태 / 반환: 없음 (문장 항목에 ko 추가)
+# ==============================================================
+def attach_citation_korean(sess, state):
+    sentences = [s for e in state.get("evidence") or [] for s in e.get("sentences") or []]
+    if state.get("status") != "answered" or not sentences:
+        return
+    rows = sess.run("MATCH (c:CitationContext {project:$project}) "
+                    "WHERE c.cid IN $cids AND c.ko_text IS NOT NULL "
+                    "RETURN c.cid AS cid, c.text AS text, c.ko_text AS ko",
+                    project=config.PROJECT_TAG, cids=list({s["cid"] for s in sentences}))
+    korean = {(r["cid"], " ".join(r["text"].split())): r["ko"] for r in rows}
+    for s in sentences:
+        ko = korean.get((s["cid"], " ".join(s["text"].split())))
+        if ko:
+            s["ko"] = ko
 
 
 # ==============================================================
@@ -76,6 +101,25 @@ def answer_urls(sess, state):
     ids = list(dict.fromkeys(e["id"] for claim in (state.get("draft") or {}).get("claims") or []
                              for e in claim_entries(claim, evidence) or [] if e["id"].startswith("E:")))
     return paper_urls(sess, ids) if ids else {}
+
+
+def show_body(e):
+    if e.get("ko"):
+        st.caption("Claude 번역·사람 검토 전")
+        st.text(e["ko"])
+        with st.expander("영어 원문"):
+            st.text(source_text(e))
+    else:
+        st.text(e["text"])
+
+
+def show_preview(e):
+    prefix = f"[{e['source']}] {e['id']} {labels_ko(e.get('labels'))}"
+    if e.get("kind") == "body" and e.get("ko"):
+        st.text(prefix)
+        show_body(e)
+    else:
+        st.text(f"{prefix} {(e.get('text') or e.get('title') or '')[:200]}")
 
 
 # ==============================================================
@@ -96,8 +140,8 @@ def show_search(out: dict) -> None:
     if res.get("advanced"):
         st.caption(f"고급 RAG: {res['advanced']}")
     st.markdown(f"**검색 경로: {ROUTE_KO[res['route']]}** ({res['route_reason']}) · 순위 방식 {res['ranking']}")
-    for e in res["evidence"][:config.EVIDENCE_LIMIT]:
-        st.text(f"[{e['source']}] {e['id']} {labels_ko(e.get('labels'))} {(e.get('text') or e.get('title') or '')[:200]}")
+    for e in list(unique_pages(res["evidence"]))[:config.EVIDENCE_LIMIT]:
+        show_preview(e)
 
 
 # ==============================================================
@@ -221,7 +265,7 @@ def render_result(s: dict, elapsed: float, used_now: dict, urls: dict) -> None:
                                 st.caption("쪽 번호는 추출에 사용한 PDF 기준이며, 링크는 해당 쪽을 보장하지 않습니다.")
                         else:
                             st.caption("원문 링크 미확인")
-                        st.text(e["text"])
+                        show_body(e)
                     else:
                         st.caption(f"{i}: {e.get('title') or '; '.join(e.get('titles') or [])}")
     if s.get("advanced"):
@@ -232,6 +276,7 @@ def render_result(s: dict, elapsed: float, used_now: dict, urls: dict) -> None:
     with st.expander("처리 흐름 (LangGraph)"):
         for t in s.get("trace") or []:
             st.text(t)
-    with st.expander(f"검색된 근거 전체 ({len(s.get('evidence') or [])}개)"):
-        for e in (s.get("evidence") or [])[:60]:
-            st.text(f"[{e['source']}] {e['id']} {labels_ko(e.get('labels'))} {(e.get('text') or e.get('title') or '')[:200]}")
+    found = list(unique_pages(s.get("evidence") or []))
+    with st.expander(f"검색된 근거 전체 ({len(found)}개)"):
+        for e in found[:60]:
+            show_preview(e)

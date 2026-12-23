@@ -39,15 +39,18 @@ VIA = {"cited": "질문 논문이 인용한 앞 논문", "follow_up": "질문 �
 # 근거 하나를 LLM·화면에 보일 한 줄로 만든다.
 # 입력: 근거 하나 / 반환: 한 줄 글
 # ==============================================================
-def describe(e: dict) -> str:
+def describe(e: dict, korean: bool = True) -> str:
     if e["kind"] in ("citation_sentence", "citation_edge"):
-        return f"인용: {e['citing']} → {e['cited']} | 관계 라벨 {e.get('labels')} | 문장: {safe(e.get('text'))[:400]}"
+        chain = "".join(f"[경로 {n}({safe(a)} → {safe(m)} → {safe(z)})의 {'앞' if half == 1 else '뒤'} 인용. 이 줄은 아래 한 인용만 뒷받침함] "
+                        for n, _, _, _, a, m, z, half in e.get("chain") or [])
+        return f"{chain}인용: {e['citing']} → {e['cited']} | 관계 라벨 {e.get('labels')} | 문장: {safe(e.get('text'))[:400]}"
     if e["kind"] == "path":
         return (f"경로: {e['citing']} -[{','.join(e.get('labels') or [])}]-> {e['cited']} | 인용 문장: {safe(e.get('text'))[:300]}"
                 f" | 중간 논문 요약: {safe(e.get('mid_summary'))[:300]} | 중간 논문이 다시 인용: {e.get('next') or '없음'}")
     if e["kind"] == "body":
         via = f" [{VIA[e['via']]}]" if e.get("via") in VIA else ""
-        return f"본문: {e['title']} ({where(e)}){via} | {safe(e.get('text'))[:1200]}"
+        text = safe(e["ko"]) if korean and e.get("ko") else safe(e.get("text"))[:1200]
+        return f"본문: {e['title']} ({where(e)}){via} | {text}"
     if e["kind"] == "paper":
         summary = safe(e.get("summary"))[:800]
         return f"논문: {e['title']} ({e['year']})" + (f" | 초록/요약: {summary}" if summary else "")
@@ -65,6 +68,23 @@ def shown_sentences(e: dict) -> list:
     return [s for s in e.get("sentences") or [] if s["text"][:60] in line]
 
 
+def source_text(e: dict) -> str:
+    """영어 원문. 모델이 그 쪽 번역 전체를 읽었으면 대조도 그 쪽 영어 전체로 한다."""
+    return (e.get("ko") and e.get("page_text")) or e.get("text") or ""
+
+
+def unique_pages(items):
+    """번역된 본문만 논문·쪽 범위별 첫 항목을 남긴다."""
+    seen = set()
+    for e in items:
+        if e.get("kind") == "body" and e.get("ko") and e.get("page"):
+            key = (e["pid"], e["page"], e.get("end_page") or e["page"])
+            if key in seen:
+                continue
+            seen.add(key)
+        yield e
+
+
 # ==============================================================
 # LLM에 넘길 근거를 순서를 지켜 limit개 고른다. 본문 청크에는 BODY_SLOTS만큼 자리를 남긴다.
 # 입력: 근거 목록, 개수 상한 / 반환: 고른 근거 목록
@@ -72,7 +92,7 @@ def shown_sentences(e: dict) -> list:
 def select(evidence: list, limit: int | None = None) -> list:
     limit = limit or config.EVIDENCE_LIMIT
     seen, unique = set(), []
-    for e in evidence:
+    for e in unique_pages(evidence):
         key = (e["id"], (e.get("text") or "")[:60])
         if key not in seen:
             seen.add(key)

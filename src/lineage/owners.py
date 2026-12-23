@@ -4,6 +4,8 @@
 """
 import re
 
+from .evidence import source_text
+
 from .search import ALIASES
 
 # 논문 이름이지만 방법 일반명으로도 쓰는 말 (본문에 있어도 그 논문을 가리킨다고 보지 않는다)
@@ -44,7 +46,7 @@ def short_names(evidence: list) -> dict:
 # 입력: 본문 청크, 근거, 이름 표 / 반환: pid 목록
 # ==============================================================
 def body_targets(chunk: dict, evidence: list, names: dict) -> list:
-    text = re.sub(r"-\s*\n\s*", "-", chunk.get("text") or "")
+    text = re.sub(r"-\s*\n\s*", "-", source_text(chunk))
     own, found = chunk.get("pid"), []
     known = [(n, p) for n, p in ALIASES.items() if n not in GENERIC] + [(n, p) for p, n in names.items() if len(n) >= 4]
     for name, pid in known:
@@ -79,7 +81,7 @@ def owner_tag(e: dict, evidence: list, names: dict) -> str:
     own, targets = name(e.get("pid")), body_targets(e, evidence, names)
     if targets:
         return f"〔{own} 본문. 언급 대상: {', '.join(name(p) for p in targets)}. 그 밖의 문장은 {own} 자신에 대한 것일 수 있음〕 "
-    text = e.get("text") or ""
+    text = source_text(e)
     if not CITATION_MARK.search(text) and (FIRST_PERSON.search(text) or own.lower() in text.lower()):
         return f"〔{own} 본문. {own} 자신에 대한 서술〕 "
     return f"〔{own} 본문. 언급 대상: 확인 안 됨〕 "

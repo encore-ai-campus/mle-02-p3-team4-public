@@ -71,7 +71,7 @@ def merge(lists: list[list]) -> list:
 @tracing.traced("document_grade", "span")
 def grade(question: str, evidence: list) -> list | None:
     items = select(evidence, MAX_GRADED)
-    table = "\n".join(f"[{i}] {describe(e)[:600]}" for i, e in enumerate(items, 1))
+    table = "\n".join(f"[{i}] {describe(e, korean=False)[:600]}" for i, e in enumerate(items, 1))
     try:
         result = schemas.check(schemas.Grade, chat_json(GRADE_PROMPT, f"근거:\n{table}\n\n질문: {question}", _trace_name="grade"))
         wanted = {int(n) for n in result["relevant"]}

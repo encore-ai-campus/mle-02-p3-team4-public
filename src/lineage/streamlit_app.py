@@ -16,7 +16,7 @@ from lineage import config, graph, query_log, resilience  # noqa: E402
 from lineage.advanced import TECHNIQUES  # noqa: E402
 from lineage.app import run_question, run_search  # noqa: E402
 from lineage.llm import USAGE  # noqa: E402
-from lineage.result_view import LABEL_KO, answer_urls, labels_ko, render_result, show_search  # noqa: E402
+from lineage.result_view import LABEL_KO, answer_urls, attach_citation_korean, labels_ko, render_result, show_search  # noqa: E402
 from lineage.user_questions import load_user_questions  # noqa: E402
 
 st.set_page_config(page_title="논문 계보 GraphRAG", layout="wide")
@@ -76,6 +76,10 @@ def execute(question: str, technique: str | None, search_only: bool) -> dict:
             except Exception:
                 # 주소가 없어도 검증이 끝난 답과 근거 문장은 그대로 보여 준다.
                 urls = {}
+            try:
+                attach_citation_korean(sess, state)
+            except Exception:
+                pass                                # 번역을 못 읽어도 영어 원문으로 보인다
     except Exception as error:
         result = {"question": question, "error": type(error).__name__, "guard_unavailable": str(error) == "guard_unavailable"}
         saved = None if search_only else resilience.find_fallback(question)

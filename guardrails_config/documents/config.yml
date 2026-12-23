@@ -4,8 +4,9 @@
 models:
   - type: main
     engine: openai
-    model: gpt-4.1-mini
+    model: gpt-6-luna
     parameters:
+      reasoning_effort: low    # none 은 정상 질문을 차단했다 (2026-12-24 30문항)
       max_retries: 0      # 자동 재시도 없음
       timeout: 30
 
