@@ -6,6 +6,7 @@ import sys
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lineage.local_body_guidance import body_guidance  # noqa: E402
 from lineage.local_path_demo import DEMO_QUESTION, load_paths  # noqa: E402
 from lineage.local_path_supplement import load_supplement  # noqa: E402
 from lineage.user_questions import load_user_questions  # noqa: E402
@@ -23,10 +24,6 @@ def main():
     if st.get_option("server.address") != "127.0.0.1":
         st.error("인용 문장을 표시하려면 서버 주소를 127.0.0.1로 지정해야 합니다.")
         return
-    filename = os.environ.get("LINEAGE_LOCAL_PATH_CONNECTION")
-    if not filename:
-        st.error("격리 로컬 DB의 연결 파일을 LINEAGE_LOCAL_PATH_CONNECTION으로 지정하세요.")
-        return
     st.caption("특정 탐색 순서를 확인하려면 [논문 A → 논문 B → 논문 C]를 입력하세요.")
     catalog = load_user_questions()
     if catalog:
@@ -40,6 +37,13 @@ def main():
     question = st.text_input("질문", key="local_path_query", max_chars=400)
     supplemental = st.checkbox("원문 연결 2단계 후보 추가 표시", key="local_path_show_supplement")
     if not st.button("로컬 경로 찾기"):
+        return
+    if message := body_guidance(question):
+        st.info(message)
+        return
+    filename = os.environ.get("LINEAGE_LOCAL_PATH_CONNECTION")
+    if not filename:
+        st.error("격리 로컬 DB의 연결 파일을 LINEAGE_LOCAL_PATH_CONNECTION으로 지정하세요.")
         return
     try:
         paths, titles = load_paths(Path(filename), question)
