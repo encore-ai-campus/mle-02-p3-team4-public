@@ -1,0 +1,20 @@
+{
+  "documents": [
+    {
+      "id": "B:toy-01#p3#c0",
+      "kind": "body",
+      "title": "가상 관측 절차",
+      "page": 3,
+      "section": "도구",
+      "text": "가상 도구 CALBOX는 초록 표시등으로 준비 상태를 알립니다."
+    },
+    {
+      "id": "B:toy-01#p7#c0",
+      "kind": "body",
+      "title": "가상 관측 절차",
+      "page": 7,
+      "section": "측정 방법",
+      "text": "가상 실험 MINTTEST의 관측 간격은 7분입니다."
+    }
+  ]
+}
