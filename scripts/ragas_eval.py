@@ -9,7 +9,7 @@ Context Precision·Context Recall(인용 근거가 기준 답변에 비춰 정�
   - held_as_zero: 보류를 0점으로 넣은 평균 (답을 적게 해서 점수가 오르는 것을 드러냄)
   범위 밖·근거 부족 문항은 답하지 않는 것이 정답이라 제외한다.
 - 실제로 답한(answered) 문항만 잰다. 보류·범위 밖은 답이 없어서 지표가 의미가 없으므로 따로 센다.
-- 평가 LLM은 RAGAS_LLM_MODEL(기본 gpt-4.1-mini), 임베딩은 OPENAI_EMBED_MODEL(기본 text-embedding-3-small).
+- 평가 LLM은 RAGAS_LLM_MODEL(기본 gpt-6-luna), 임베딩은 OPENAI_EMBED_MODEL(기본 text-embedding-3-small).
 기준 답변: --references (기본 data/reference_answers_draft.json, 사람이 검토하지 않은 초안). 'none' 이면 두 지표를 빼고 잰다.
 기본은 무료 계획. 실행: uv run python scripts/ragas_eval.py --execute [--limit N] [--input <eval_multi 가 만든 contexts 파일>] [--references <파일|none>]
 결과 파일이 이미 있으면 시각을 붙인 새 이름으로 쓴다.
@@ -104,7 +104,7 @@ async def main(argv=None):
     from lineage.config import load_env
     load_env()
     os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")  # 사용 통계 전송 끔
-    chat_model = os.environ.get("RAGAS_LLM_MODEL", "gpt-4.1-mini")
+    chat_model = os.environ.get("RAGAS_LLM_MODEL", "gpt-6-luna")
     emb_model = os.environ.get("OPENAI_EMBED_MODEL", "text-embedding-3-small")
     settings = score_manifest(source, ref_blob, chat_model, emb_model, args.limit, version("ragas"))
     path = args.checkpoint or ROOT / "data_private" / "eval" / f"ragas_{Path(args.input).stem}.progress.jsonl"
@@ -151,7 +151,7 @@ async def main(argv=None):
 
     summary = {"all": summarize(out, rows, ("H1", "H2")), "H1": summarize(out, rows, "H1"), "H2": summarize(out, rows, "H2"),
                "references": Path(args.references).name,
-               "llm": os.environ.get("RAGAS_LLM_MODEL", "gpt-4.1-mini")}
+               "llm": os.environ.get("RAGAS_LLM_MODEL", "gpt-6-luna")}
     publish_json(free_path(args.out), {"settings": settings, "summary": summary, "rows": out})
     progress.finish()
     print(json.dumps(summary, ensure_ascii=False, indent=1))

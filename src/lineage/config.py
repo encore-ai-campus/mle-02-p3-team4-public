@@ -7,10 +7,10 @@ import certifi
 
 ROOT = Path(__file__).resolve().parents[2]                  # paper-lineage-graphrag/
 PROJECT_TAG = "paper_lineage"                               # Neo4j 노드의 project 속성
-CHAT_MODEL = "gpt-5.4-mini"                                 # 추론·검증 (OPENAI_CHAT_MODEL로 바꿀 수 있음)
+CHAT_MODEL = "gpt-6-luna"                                   # 추론·검증 (OPENAI_CHAT_MODEL로 바꿀 수 있음)
 EMBEDDING_MODEL = "text-embedding-3-small"                  # 저장 벡터와 같은 임베딩 모델
 EMBEDDING_DIMENSION = 1536                                  # 저장 벡터의 차원
-PRICE_PER_MILLION = {"gpt-5.4-mini": (0.75, 4.50)}        # 입력·출력 100만 토큰당 달러 (OpenAI 모델 문서, 2026-12-16 확인)
+PRICE_PER_MILLION = {"gpt-6-luna": (0.10, 0.50)}          # 입력·출력 100만 토큰당 달러 (OpenAI 모델 문서, 2026-12-24 확인)
 RERANK_MODEL = CHAT_MODEL                                   # 근거 재순위화
 VECTOR_CTX_K = 8                                            # 인용 문장 벡터 검색 개수
 VECTOR_PAPER_K = 5                                          # 논문 벡터 검색 개수

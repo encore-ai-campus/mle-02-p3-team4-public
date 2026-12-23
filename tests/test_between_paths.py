@@ -43,10 +43,12 @@ class BetweenPathsTest(unittest.TestCase):
         self.assertEqual(ids[:2], ["E:A>A", "E:A>Z"])          # 다른 쌍의 경로도 자리를 얻는다
 
     def test_cue(self):
-        for question in ("어떤 중간 논문을 통해 인용하나", "두 단계 참고문헌", "A에서 거슬러 읽을 때"):
+        for question in ("어떤 중간 논문을 통해 인용하나", "두 단계 참고문헌", "A에서 거슬러 읽을 때",
+                         "Atlas를 거치는 읽기 경로", "둘을 이어 주는 선행 논문", "Atlas까지 이어지는 인용 기록"):
             self.assertTrue(search.PATH_CUE.search(question), question)
         for question in ("RAG는 REALM의 어떤 점을 비용 문제로 지적하나?", "Self-RAG는 검색을 통해 REALM의 어떤 점을 보완하나?",
-                         "IRCoT가 DPR을 쓸 때 중간 추론 단계는?"):
+                         "IRCoT가 DPR을 쓸 때 중간 추론 단계는?",
+                         "REALM과 RAG는 검색 단계를 거치나?", "REALM은 검색과 생성이 이어지는 구조인가?"):
             self.assertIsNone(search.PATH_CUE.search(question), question)
 
 

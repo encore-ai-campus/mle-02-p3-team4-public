@@ -109,7 +109,7 @@ class ViewTest(unittest.TestCase):
         used = {"prompt_tokens": 1_000_000, "completion_tokens": 1_000_000}
         old = os.environ.pop("OPENAI_CHAT_MODEL", None)
         try:
-            self.assertAlmostEqual(result_view.estimated_cost(used), 0.75 + 4.50)       # gpt-5.4-mini 단가
+            self.assertAlmostEqual(result_view.estimated_cost(used), 0.10 + 0.50)       # gpt-6-luna 단가
             os.environ["OPENAI_CHAT_MODEL"] = "some-unpriced-model"
             self.assertIsNone(result_view.estimated_cost(used))
         finally:

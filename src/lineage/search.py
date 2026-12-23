@@ -21,7 +21,7 @@ RELATION_WORDS = re.compile(r"지적|비교|언급|인용|차별|방식|데이�
 _VOCAB = {}
 logger = logging.getLogger(__name__)
 # 질문이 두 논문 사이의 중간 논문·경로를 묻는 표현
-PATH_CUE = re.compile(r"중간 ?(?:에 ?)?(?:논문|연구|참고|어떤)|(?:논문|연구)[^.?]{0,20}거[쳐친]|거[쳐친][^.?]{0,25}(?:인용|참고|논문|연구|읽|갈|가는|까지)|거슬러|징검다리|두 ?단계|2 ?단계 ?(?:인용|참고|경로)|2-?hop|two[- ]hop"
+PATH_CUE = re.compile(r"중간 ?(?:에 ?)?(?:논문|연구|참고|어떤)|(?:논문|연구)[^.?]{0,20}거[쳐친]|거[쳐친치칠][^.?]{0,25}(?:인용|참고|논문|연구|읽|갈|가는|까지)|이어 ?(?:주는|지는)[^.?]{0,20}(?:논문|연구|인용|참고|경로)|거슬러|징검다리|두 ?단계|2 ?단계 ?(?:인용|참고|경로)|2-?hop|two[- ]hop"
                       r"|(?:인용|참고문헌) ?경로|통해[^.?]{0,30}인용", re.I)
 HANGUL = re.compile("[가-힣]")
 TRANSLATE_SYS = """Translate the question into English, to be used only as a search query over English research papers.
