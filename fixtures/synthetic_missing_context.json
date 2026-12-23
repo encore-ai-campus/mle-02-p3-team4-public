@@ -1,0 +1,28 @@
+{
+  "papers": {
+    "a": "가상 기록 연구",
+    "b": "가상 검토 연구",
+    "c": "가상 기초 연구"
+  },
+  "edges": [
+    {
+      "citing": "a",
+      "cited": "b",
+      "labels": [
+        "USES"
+      ],
+      "sentences": [
+        {
+          "cid": "a>b#0",
+          "text": "가상 기록 연구는 가상 검토 연구의 점검표를 참고했다."
+        }
+      ]
+    },
+    {
+      "citing": "b",
+      "cited": "c",
+      "labels": [],
+      "sentences": []
+    }
+  ]
+}
