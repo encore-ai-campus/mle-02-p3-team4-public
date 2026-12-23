@@ -99,6 +99,8 @@ def retrieval_state(s: State, res: dict) -> dict:
 # 입력: State / 반환: {evidence, planned, trace}
 # ==============================================================
 def planner_node(s: State, runtime: Runtime[Context]) -> dict:
+    if any(e.get("chain") for e in s["evidence"]):              # 정확한 경로가 있으면 중간 논문을 추측하지 않는다
+        return {"planned": True, "trace": step(s, "planner: 두 논문 사이 경로를 이미 찾아 생략")}
     evidence, line = planner.expand(runtime.context["session"], s["question"], s["evidence"], s.get("papers") or [], s.get("authors") or [])
     return {"evidence": evidence, "planned": True, "documents_ok": False, "trace": step(s, line)}
 

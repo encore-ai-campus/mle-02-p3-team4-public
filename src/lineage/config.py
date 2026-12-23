@@ -17,7 +17,9 @@ VECTOR_PAPER_K = 5                                          # 논문 벡터 검�
 BODY = "on"                 # 본문 청크 근거. LINEAGE_BODY=off 로 끄고 비교
 BODY_SEARCH = "hybrid"      # hybrid(벡터+단어 RRF) | vector | word. LINEAGE_BODY_SEARCH로 바꿔 비교
 BODY_POOL = 500             # 검색 범위를 좁히기 전에 단어 검색에서 받는 개수
+BODY_ANSWER_KO = "on"      # 완전한 쪽 번역이 있으면 답변·검증에 사용
 BODY_TRANSLATE = "on"       # 한국어 질문은 영어로 옮겨 본문을 찾는다 (LLM·임베딩 1회씩). LINEAGE_BODY_TRANSLATE=off 로 끄고 비교
+HOP2_TRANSLATE = "on"       # LINEAGE_HOP2_TRANSLATE=off 로 두 번째 인용의 BM25 번역 확장을 끈다
 # 본문 범위: 1단계 핵심 6편. 2단계에서 시드 33편(scripts/collect_papers.py)으로 넓힌다
 BODY_SCOPE = ("2210.03629", "2210.03350", "2212.10509",     # ReAct, Self-Ask, IRCoT
               "2305.06983", "2310.11511", "2401.15884")     # FLARE, Self-RAG, CRAG
@@ -28,6 +30,7 @@ BODY_TOP_K, BODY_LINKED_K, BODY_FOLLOW_K = 6, 4, 4          # 본문 청크: 전
 BODY_CITED_K = 4            # 본문 청크: 이름 나온 논문이 인용한 앞 논문, 계획 에이전트의 중간 논문 안
 BODY_SLOTS = 10             # EVIDENCE_LIMIT 가운데 본문 청크 몫. 인용 관계가 많아도 원문이 밀려나지 않게 한다
 EVIDENCE_LIMIT = 45
+BETWEEN_PATHS = 6          # 양 끝을 아는 질문에서 가져오는 두 단계 경로 수 (경로마다 인용 2건)
 BRIDGE_LIMIT = 15          # 계획 에이전트가 중간 논문에서 더 가져오는 인용 수
 PLANNER = "on"             # LINEAGE_PLANNER=off 로 끄고 비교                                         # 추론기에 넘기는 근거 상한
 CONFLICT_CHECK = "on"                               # 검증에서 근거끼리의 모순도 판정. LINEAGE_CONFLICT_CHECK=off 로 끈다

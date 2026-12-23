@@ -8,7 +8,7 @@ import re                                                           # 주장 속
 
 from . import config, schemas                                       # 추론 횟수 상한, 응답 형식
 from .agents import step                                            # 처리 흐름 기록
-from .evidence import claim_entries, describe, select                              # 근거 한 줄 표현, LLM이 본 근거
+from .evidence import claim_entries, describe, select, source_text                              # 근거 한 줄 표현, LLM이 본 근거
 from .llm import chat_json                                          # 검증 모델 호출
 from .search import ALIASES                                         # 논문을 부르는 흔한 이름
 
@@ -62,6 +62,29 @@ def check_claims(draft: dict, evidence: list) -> list[str]:
         if not claim.get("evidence_ids"):
             problems.append(f"주장 {i}: 근거 id 없음")
     return problems
+
+
+# ==============================================================
+# 두 논문 사이 경로를 찾은 질문의 답 검사 (코드, API 없음)
+# 입력: 초안, 근거 / 반환: 문제 목록
+# 답은 찾은 경로의 중간 논문(출발·도착 논문이 아닌)을 이름으로 말하고, 그 경로의 두 인용을 근거로 적어야 한다.
+# ==============================================================
+def check_chain(draft: dict, evidence: list) -> list[str]:
+    paths = {c[:7] for e in evidence for c in e.get("chain") or []}
+    if not paths or not draft.get("answerable"):
+        return []
+    claims = draft.get("claims") or []
+    cited = {i for claim in claims for i in claim.get("evidence_ids", [])}
+    text = " ".join([draft.get("answer") or ""] + [c["text"] for c in claims])
+    named = named_papers(text, evidence)
+    named |= {pid for name, pid in ALIASES.items()                 # 중간 논문 자리에서는 'RAG' 같은 일반명도 이름이다
+              if name in GENERIC_NAMES and re.search(r"(?<![A-Za-z-])" + re.escape(name) + r"(?![A-Za-z-])", text)}
+    for _, start, mid, end, *_ in paths:
+        if mid not in (start, end) and mid in named and {f"E:{start}>{mid}", f"E:{mid}>{end}"} <= cited:
+            return []
+    usable = "; ".join(f"'{a} → {m} → {z}'" for _, _, _, _, a, m, z in sorted(paths)[:3])
+    return ["경로 질문의 답에 확인된 중간 논문과 그 두 인용이 없음. 출발·도착 논문은 중간 논문이 아님. "
+            f"다음 경로 중 하나를 골라 중간 논문을 이름으로 말하고, 인용마다 주장을 따로 써서 두 인용을 모두 근거로 적을 것: {usable}"]
 
 
 # ==============================================================
@@ -121,7 +144,7 @@ def squash(text: str) -> str:
 # 입력: 본문 청크, 글쓴 논문, 대상 논문, 근거 / 반환: bool
 # ==============================================================
 def mentions_paper(chunk: dict, author: str, targets: set, evidence: list) -> bool:
-    body = re.sub(r"-\s*\n\s*", "-", chunk.get("text") or "")
+    body = re.sub(r"-\s*\n\s*", "-", source_text(chunk))
     for name, pid in paper_name_map(evidence).items():
         if pid in targets and re.search(r"(?<![A-Za-z])(?:" + re.escape(name) + "|" + re.escape(name.upper()) + r")(?![A-Za-z])", body):
             return True
@@ -250,6 +273,8 @@ def verification_node(s: dict) -> dict:
         if judged:                  # 평가 주장을 뒷받침할 근거가 끝내 없으면, 그 주장만 빼고 답하지 않고 보류한다
             return {"draft": d, "check": {"ok": False, "problems": list(lost.values())}, "status": "held",
                     "trace": step(s, f"verifier: 평가 주장 {len(judged)}개의 근거 없음 → 보류")}
+    if not problems:                            # 근거를 거른 뒤에도 경로의 두 인용이 남아 있어야 한다
+        problems = check_chain(d, s["evidence"])
     if d.get("answerable") and claims and not problems:
         try:
             v = judge(s["question"], d, s["evidence"])
@@ -260,7 +285,11 @@ def verification_node(s: dict) -> dict:
                     "attempts": config.MAX_REASON_ATTEMPTS, "trace": step(s, f"verifier: {problem}")}
         out = apply_verdict(s, d, claims, lost, v, changed)
         if out.get("status") == "answered" and (out.get("draft") or {}).get("dropped"):
-            return rejudge(s, out)
+            out = rejudge(s, out)
+            if out.get("status") == "answered":                     # 빠진 주장에 중간 논문이 있었을 수 있다
+                left = check_chain(out["draft"], s["evidence"])
+                if left:
+                    return finish(s, out["draft"], left, True)
         return out
     return finish(s, d, problems, changed)
 

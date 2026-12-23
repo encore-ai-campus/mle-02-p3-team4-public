@@ -26,6 +26,12 @@ RETURN node.pid AS id, node.title AS title, node.year AS year, coalesce(node.abs
 # 같은 DB에 다른 프로젝트가 섞여 있으면 ANN/텍스트 후보 수가 요청보다 적을 수 있다.
 # 본문 청크 (scripts/load_fulltext.py를 실행한 DB에만 있다)
 CHUNK_INDEX = "SHOW INDEXES YIELD name WHERE name = 'chunk_embedding' RETURN name"
+PAGE_TRANSLATIONS = """
+UNWIND $pages AS ref
+MATCH (p:Page {project:$project, pid:ref.pid, page:ref.page})
+RETURN p.pid AS pid, p.page AS page, p.ko_text AS ko_text, p.text AS text
+"""
+
 CHUNK_RETURN = """
 RETURN c.chunk_id AS chunk_id, p.pid AS pid, p.title AS title, c.page AS page, c.end_page AS end_page,
        c.section AS section, p.url AS url, p.canonical_url AS canonical_url, c.text AS text, score
@@ -68,6 +74,23 @@ OPTIONAL MATCH (x:CitationContext {project:$project})-[:FROM]->(p), (x)-[:ABOUT]
 WITH p, q, c, collect(CASE WHEN x IS NULL THEN null ELSE {cid: x.cid, text: x.text} END)[0..3] AS sentences
 RETURN p.pid AS citing_id, p.title AS citing, q.pid AS cited_id, q.title AS cited, c.labels AS labels,
        c.label_source AS label_source, sentences, [s IN sentences | s.text] AS texts
+"""
+# 양 끝 논문을 아는 두 단계 경로. 두 인용 모두 문장이 있는 것만, 문장이 많은 경로부터
+PATHS_BETWEEN = """
+MATCH (a:Paper {pid:$start, project:$project})-[r1:CITES]->(m:Paper {project:$project})-[r2:CITES]->(z:Paper {pid:$end, project:$project})
+OPTIONAL MATCH (x:CitationContext {project:$project})-[:FROM]->(a), (x)-[:ABOUT]->(m)
+WITH a, m, z, r1, r2, x ORDER BY x.cid
+WITH a, m, z, r1, r2, collect(CASE WHEN x IS NULL THEN null ELSE {cid: x.cid, text: x.text} END) AS first
+WHERE size(first) > 0
+OPTIONAL MATCH (y:CitationContext {project:$project})-[:FROM]->(m), (y)-[:ABOUT]->(z)
+WITH a, m, z, r1, r2, first, y ORDER BY y.cid
+WITH a, m, z, r1, r2, first, collect(CASE WHEN y IS NULL THEN null ELSE {cid: y.cid, text: y.text} END) AS second
+WHERE size(second) > 0
+RETURN a.pid AS start_id, a.title AS start, m.pid AS mid_id, m.title AS mid, z.pid AS end_id, z.title AS end,
+       r1.labels AS labels1, r1.label_source AS source1, first[0..3] AS sentences1,
+       r2.labels AS labels2, r2.label_source AS source2, second[0..3] AS sentences2
+ORDER BY CASE WHEN m.pid IN $linked THEN 0 ELSE 1 END, size(first) + size(second) DESC, mid_id
+LIMIT $k
 """
 EDGES_TO = """
 UNWIND $ids AS pid
