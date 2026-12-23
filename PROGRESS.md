@@ -80,11 +80,12 @@
 
 ## 산출물
 
-공개 자료만 연결합니다. 실제 평가 질문·실행 결과 원본·실행 추적 로그는 공개본에 포함하지 않습니다.
+공개 합성 질문과 공개 가능한 집계만 연결합니다. 실제 골든셋·실행 결과 원본·실행 추적 로그는 포함하지 않습니다.
 
+- [공개 합성 평가 질문](docs/evaluation-questions.md)
 - 합성 데모 질문 및 예시: docs/index.html
 - 재현 가능한 공개 오프라인 검사: scripts/test_portfolio_offline.py
-- 과거 RAGAS 요약: README.md#evaluation
+- [12/16 과거 RAGAS 집계](docs/ragas-report.md)
 - Guardrails 구현 코드: src/lineage/guardrails.py
 - 출처·근거 검증 기준: docs/evidence-and-validation.md
 
