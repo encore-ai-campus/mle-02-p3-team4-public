@@ -32,6 +32,11 @@ MATCH (p:Page {project:$project, pid:ref.pid, page:ref.page})
 RETURN p.pid AS pid, p.page AS page, p.ko_text AS ko_text, p.text AS text
 """
 
+CITES_EXISTS = """
+MATCH (:Paper {pid:$a, project:$project})-[c:CITES]->(:Paper {pid:$b, project:$project})
+RETURN count(c) AS n
+"""
+
 CHUNK_RETURN = """
 RETURN c.chunk_id AS chunk_id, p.pid AS pid, p.title AS title, c.page AS page, c.end_page AS end_page,
        c.section AS section, p.url AS url, p.canonical_url AS canonical_url, c.text AS text, score

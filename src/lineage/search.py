@@ -50,6 +50,20 @@ ALIASES = {
 # 입력: 세션, 질문 / 반환: (논문 id, 저자 이름)
 # ==============================================================
 @tracing.traced("entity_linking", "span")
+def missing_citation(session, question: str) -> tuple[str, str] | None:
+    """질문이 'A가 B를 인용'한다고 전제하는데 수집한 그래프에 그 방향 인용이 없으면 (A, B) 이름.
+    두 이름과 조사가 바로 이어지는 문장만 본다. 경로 질문은 직접 인용을 전제하지 않는다."""
+    if PATH_CUE.search(question):
+        return None
+    names = "|".join(re.escape(n) for n in sorted(ALIASES, key=len, reverse=True))
+    found = re.search(rf"(?<![A-Za-z-])({names}) ?(?:논문)?(?:이|가|은|는) (?:왜 )?(?:초기 )?({names})(?![A-Za-z-]) ?(?:논문)?(?:을|를) (?:직접 )?인용",
+                      question)
+    if not found or ALIASES[found[1]] == ALIASES[found[2]]:
+        return None
+    rows = db.fetch(session, "cites_exists", db.CITES_EXISTS, a=ALIASES[found[1]], b=ALIASES[found[2]])
+    return None if not rows or rows[0]["n"] else (found[1], found[2])
+
+
 def link_entities(session, q):
     ids, rest = [], q
     for name, aid in sorted(ALIASES.items(), key=lambda x: -len(x[0])):
@@ -381,7 +395,8 @@ def search(session, question: str, forced_route: str | None = None, link: bool =
     if query_vector is None:
         mark("body_query", "not_used")
     return {"question": question, "linked": linked, "authors": authors, "route": name, "route_reason": reason,
-            "ranking": used, "unknown": unknown_names(session, question, bool(linked or authors)) if link else [], "evidence": ordered}
+            "ranking": used, "no_citation": missing_citation(session, question) if link else None,
+            "unknown": unknown_names(session, question, bool(linked or authors)) if link else [], "evidence": ordered}
 
 
 # ==============================================================

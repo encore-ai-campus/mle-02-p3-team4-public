@@ -86,6 +86,13 @@ def retrieval_state(s: State, res: dict) -> dict:
         st["trace"] = step({"trace": st["trace"]}, f"retriever: 그래프에 없는 이름 {res['unknown']} → 보류")
         st["draft"] = {"answerable": False, "answer": "", "claims": [],
                        "gaps": f"수집한 논문 그래프에 없는 이름: {', '.join(res['unknown'])}"}
+    elif res.get("no_citation") and st.get("status") != "out_of_scope":
+        # 없는 인용을 전제한 질문은 다른 논문으로 바꿔 답하지 않는다
+        citer, cited = res["no_citation"]
+        gaps = f"수집한 자료에는 {citer}가 {cited}를 인용한 기록이 없습니다."
+        st |= {"insufficient": True, "status": "held",
+               "draft": {"answerable": False, "answer": "", "claims": [], "gaps": gaps},
+               "trace": step({"trace": st["trace"]}, f"retriever: {citer}→{cited} 인용 없음 → 보류")}
     elif res.get("insufficient") and st.get("status") != "out_of_scope":
         # 무관하다고 채점한 근거로는 답을 만들지 않는다
         st |= {"insufficient": True, "status": "held",
