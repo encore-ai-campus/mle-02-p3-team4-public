@@ -16,7 +16,7 @@
 - [x] M1 실행 후보 137개와 제외 8개를 나누고 기대 응답 상태를 집계.
 - [x] M1 [공개 합성 평가 질문](docs/evaluation-questions.md)(처음 4개, 현재 6개)의 기대 결과와 인용 근거 통과 기준을 문서화.
 - [x] M1 비공개 후보를 검토하고 본문·인용 경로·보류를 포함한 소규모 첫 검증안과 판정 기준을 작성. 최종 승인과는 별개.
-- [x] M1 최종 평가셋의 버전과 포함 문항을 승인받아 확정. 30문항(representative30_v1) 승인. [문항](eval/questions.jsonl)은 공개, 정답 파일은 비공개 (2026-12-24).
+- [x] M1 최종 평가셋의 버전과 포함 문항을 승인받아 확정. 30문항(representative30_v1) 승인. [문항](eval/questions.jsonl)과 [정답 인용 경로·문항별 판정](docs/eval-results.md)은 공개 (2026-12-24).
 - [x] M1 최종 문항별 정답 원문 위치와 보류 사유를 대조. Claude 대조, 사람 검토 전 (2026-12-24).
 
 ### M2 하이브리드 인덱싱
@@ -87,8 +87,9 @@
 - 평가 질문: eval/questions.jsonl
 - RAGAS 평가 리포트: docs/ragas_report.md
 - Trajectory 리포트: docs/trajectory-report.md
+- 문항별 평가 결과: docs/eval-results.md
 
-공개 질문과 공개 가능한 집계만 연결합니다. 정답표·실행 결과 원본·실행 추적 로그는 포함하지 않습니다.
+공개 가능한 자료만 연결합니다. 저장한 답·근거 원문·실행 추적 로그는 포함하지 않습니다.
 
 - [평가 정답 ID의 DB 존재 여부 검사 코드](scripts/check_gold_in_db.py) (과거 평가 입력용. 원문 근거의 일치나 최종 평가를 뜻하지 않음)
 - [공개 합성 평가 질문](docs/evaluation-questions.md)
