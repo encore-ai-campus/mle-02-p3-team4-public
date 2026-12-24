@@ -35,3 +35,5 @@
 ## 단계별 시험
 
 검증·계획 단계를 따로 잰 결과는 [eval-stages.md](eval-stages.md)에 있다. 위 30문항 점수는 그 시험에서 찾은 결함을 고치기 전 코드의 것이다.
+
+사용자 질문 30개의 결과는 [eval-user-questions.md](eval-user-questions.md)에 있다.
