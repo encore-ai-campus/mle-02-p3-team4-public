@@ -77,6 +77,15 @@ def check_claims(draft: dict, evidence: list) -> list[str]:
 
 
 # ==============================================================
+# 'RAG' 처럼 방법 일반명으로도 쓰는 이름이 글에 있을 때 그 논문.
+# 입력: 글 / 반환: pid 집합
+# ==============================================================
+def generic_named(text: str) -> set:
+    return {pid for name, pid in ALIASES.items()
+            if name in GENERIC_NAMES and re.search(r"(?<![A-Za-z-])" + re.escape(name) + r"(?![A-Za-z-])", text)}
+
+
+# ==============================================================
 # 두 논문 사이 경로를 찾은 질문의 답 검사 (코드, API 없음)
 # 입력: 초안, 근거 / 반환: 문제 목록
 # 답은 찾은 경로의 중간 논문(출발·도착 논문이 아닌)을 이름으로 말하고, 그 경로의 두 인용을 근거로 적어야 한다.
@@ -89,8 +98,7 @@ def check_chain(draft: dict, evidence: list) -> list[str]:
     cited = {i for claim in claims for i in claim.get("evidence_ids", [])}
     text = " ".join([draft.get("answer") or ""] + [c["text"] for c in claims])
     named = named_papers(text, evidence)
-    named |= {pid for name, pid in ALIASES.items()                 # 중간 논문 자리에서는 'RAG' 같은 일반명도 이름이다
-              if name in GENERIC_NAMES and re.search(r"(?<![A-Za-z-])" + re.escape(name) + r"(?![A-Za-z-])", text)}
+    named |= generic_named(text)                                  # 중간 논문 자리에서는 'RAG' 같은 일반명도 이름이다
     for _, start, mid, end, *_ in paths:
         if mid not in (start, end) and mid in named and {f"E:{start}>{mid}", f"E:{mid}>{end}"} <= cited:
             return []
@@ -293,13 +301,14 @@ def check_owners(claims: list, evidence: list) -> tuple[list, dict, set]:
     'A가 B를 평가·지적했다'는 주장: A가 B에 대해 쓴 인용 문장, B를 언급한 A의 본문만 인정한다.
     그 밖의 관계 주장: 주장에 나오지 않은 논문이 쓴 인용 문장만 뺀다."""
     shown = select(evidence)
+    on_path = {pid for e in evidence for c in e.get("chain") or [] for pid in c[1:4]}
     fixed, lost, judged = [], {}, set()
     for i, claim in enumerate(claims):
         found = mentions(claim["text"], evidence)
         ids = claim.get("evidence_ids", [])
         chosen = claim_entries(claim, evidence) or []
         if len(found) >= 2:
-            named = set(found)
+            named = set(found) | (generic_named(claim["text"]) & on_path)     # 경로 위의 'RAG' 논문이 쓴 문장도 근거다
             author = min(found, key=found.get)                      # 주어 조사가 붙은 첫 이름, 없으면 첫 이름
             judging = bool(JUDGING.search(claim["text"]))
 
