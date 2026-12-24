@@ -197,6 +197,14 @@ def render_supervisor(s: dict) -> None:
 
 
 # ==============================================================
+# 모델이 근거 목록의 이름표('경로:', '본문:' 등)를 답에 베껴 쓰면 화면에서만 지운다.
+# 입력: 글 / 반환: 문장 머리의 이름표를 뺀 글 (저장한 답은 그대로)
+# ==============================================================
+def plain(text: str) -> str:
+    return re.sub(r"(^|[.!?]\s+|\n\s*)(?:경로|본문|인용|관계)\s*:\s*", r"\1", text or "")
+
+
+# ==============================================================
 # 질문 실행 결과 전체 표시
 # 입력: session, State, 실행 시간, 토큰 / 반환: 없음
 # ==============================================================
@@ -214,21 +222,21 @@ def render_result(s: dict, elapsed: float, used_now: dict, urls: dict) -> None:
         return
     d = s.get("draft") or {}
     if s.get("status") == "answered":
-        st.write(re.sub(r"\s*\[\d+(?:\s*,\s*\d+)*\]", "", d.get("answer") or ""))
+        st.write(plain(re.sub(r"\s*\[\d+(?:\s*,\s*\d+)*\]", "", d.get("answer") or "")))
         if d.get("warning"):
-            st.warning("주의: " + d["warning"])
+            st.warning("주의: " + plain(d["warning"]))
         if d.get("dropped"):
             st.caption(f"근거로 확인되지 않아 뺀 주장 {len(d['dropped'])}개")        # 확인되지 않은 문장은 보이지 않는다
     elif s.get("status") == "out_of_scope":
         st.info("수집한 RAG·LLM 논문 그래프와 관련 없는 질문으로 보여 답하지 않았습니다.")
         if d.get("gaps"):
-            st.caption(d["gaps"])
+            st.caption(plain(d["gaps"]))
         st.caption(f"보류 사유: {s.get('withheld_reason')}")
         return                                                      # 범위 밖이면 검색 자료를 보이지 않는다
     else:
         st.warning("근거로 확인되지 않아 답을 보류했습니다.")
         if d.get("gaps"):
-            st.write("부족한 근거: " + d["gaps"])
+            st.write("부족한 근거: " + plain(d["gaps"]))
         problems = (s.get("check") or {}).get("problems") or []
         if problems:
             st.caption(f"검증에서 발견한 문제 {len(problems)}건")            # 문제 문장은 답의 문장을 옮겨 적으므로 건수만
@@ -237,7 +245,7 @@ def render_result(s: dict, elapsed: float, used_now: dict, urls: dict) -> None:
         st.subheader("주장별 근거")
         for claim_no, c in enumerate(d.get("claims") or []):
             with st.container(border=True):
-                st.markdown(f"**{c['text']}**")
+                st.markdown(f"**{plain(c['text'])}**")
                 chosen = claim_entries(c, s.get("evidence") or [])
                 if chosen is None:
                     st.caption("이전 결과의 근거 항목을 정확히 식별할 수 없어 표시하지 않습니다.")
