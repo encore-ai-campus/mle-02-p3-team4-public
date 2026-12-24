@@ -5,7 +5,6 @@
 계획: 저장된 실행 기록에서 계획 단계가 정답의 중간 논문을 골랐는지 센다.
 """
 import collections
-import glob
 import json
 import os
 import sys

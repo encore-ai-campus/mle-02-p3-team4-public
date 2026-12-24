@@ -1,0 +1,152 @@
+[
+ {
+  "id": "U30-01",
+  "type": "간접 경로",
+  "question": "ReAct에서 REALM까지 어떤 논문을 거쳐 이어져?"
+ },
+ {
+  "id": "U30-02",
+  "type": "간접 경로",
+  "question": "CRAG와 DPR 사이의 인용 경로에는 어떤 논문이 있어?"
+ },
+ {
+  "id": "U30-03",
+  "type": "간접 경로",
+  "question": "HyDE와 ColBERT는 어떤 논문을 통해 이어져?"
+ },
+ {
+  "id": "U30-04",
+  "type": "간접 경로",
+  "question": "Lost in the Middle과 DPR은 어떻게 이어져?"
+ },
+ {
+  "id": "U30-05",
+  "type": "간접 경로",
+  "question": "IRCoT에서 FiD까지 거슬러 가려면 중간에 어떤 논문을 거쳐야 해?"
+ },
+ {
+  "id": "U30-06",
+  "type": "간접 경로",
+  "question": "ReAct는 DPR을 직접 인용해, 아니면 거쳐서 이어져?"
+ },
+ {
+  "id": "U30-07",
+  "type": "간접 경로",
+  "question": "REPLUG에서 HotpotQA로 이어지는 중간 논문과 각 인용 맥락을 알려 줘."
+ },
+ {
+  "id": "U30-08",
+  "type": "간접 경로",
+  "question": "Self-Ask에서 HotpotQA로 이어지는 중간 연구를 알려 줘."
+ },
+ {
+  "id": "U30-09",
+  "type": "간접 경로",
+  "question": "GraphRAG에서 RETRO까지는 어떤 논문을 거쳐?"
+ },
+ {
+  "id": "U30-10",
+  "type": "간접 경로",
+  "question": "FLARE와 KILT를 이어 주는 논문은 뭐야?"
+ },
+ {
+  "id": "U30-11",
+  "type": "공통 참고문헌",
+  "question": "Self-RAG와 CRAG가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-12",
+  "type": "공통 참고문헌",
+  "question": "FiD와 RAG가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-13",
+  "type": "공통 참고문헌",
+  "question": "RETRO와 IRCoT가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-14",
+  "type": "공통 참고문헌",
+  "question": "Atlas와 HyDE가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-15",
+  "type": "공통 참고문헌",
+  "question": "REPLUG와 Self-RAG가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-16",
+  "type": "공통 참고문헌",
+  "question": "HippoRAG와 Self-RAG가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-17",
+  "type": "공통 참고문헌",
+  "question": "HippoRAG와 RAGAS가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-18",
+  "type": "공통 참고문헌",
+  "question": "FLARE와 RAGAS가 공통으로 인용한 선행 연구와, 각 논문이 그것을 인용한 맥락은?"
+ },
+ {
+  "id": "U30-19",
+  "type": "여러 논문의 언급",
+  "question": "RAG, FiD, Atlas는 DPR을 각각 어떻게 활용하거나 언급했어?"
+ },
+ {
+  "id": "U30-20",
+  "type": "여러 논문의 언급",
+  "question": "HyDE, REPLUG, Self-RAG는 Contriever를 각각 어떻게 언급했어?"
+ },
+ {
+  "id": "U30-21",
+  "type": "여러 논문의 언급",
+  "question": "GraphRAG와 RAGAS는 Lost in the Middle을 각각 어떤 맥락에서 인용했어?"
+ },
+ {
+  "id": "U30-22",
+  "type": "여러 논문의 언급",
+  "question": "Self-RAG와 CRAG는 Toolformer를 각각 뭐라고 했어?"
+ },
+ {
+  "id": "U30-23",
+  "type": "여러 논문의 언급",
+  "question": "FLARE와 HippoRAG는 IRCoT를 각각 어떤 맥락에서 언급하거나 비교했어?"
+ },
+ {
+  "id": "U30-24",
+  "type": "여러 논문의 언급",
+  "question": "FLARE와 RAGAS는 REPLUG를 각각 왜 인용했어?"
+ },
+ {
+  "id": "U30-25",
+  "type": "여러 논문의 언급",
+  "question": "FLARE와 HippoRAG는 ReAct를 어떻게 언급했어?"
+ },
+ {
+  "id": "U30-26",
+  "type": "여러 논문의 언급",
+  "question": "Self-RAG와 Toolformer는 Atlas를 각각 어떤 맥락에서 인용했어?"
+ },
+ {
+  "id": "U30-27",
+  "type": "여러 논문의 언급",
+  "question": "REPLUG와 Atlas는 FiD를 각각 어떻게 언급했어?"
+ },
+ {
+  "id": "U30-28",
+  "type": "없는 인용",
+  "question": "Self-RAG가 HyDE를 인용하며 뭐라고 했어?"
+ },
+ {
+  "id": "U30-29",
+  "type": "없는 인용",
+  "question": "CRAG가 IRCoT를 인용한 문장을 보여 줘."
+ },
+ {
+  "id": "U30-30",
+  "type": "없는 인용",
+  "question": "ReAct가 Self-Ask를 인용하며 뭐라고 했어?"
+ }
+]

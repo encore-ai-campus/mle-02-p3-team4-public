@@ -32,6 +32,13 @@ class MissingCitationTest(unittest.TestCase):
         self.assertTrue(state["insufficient"])
         self.assertIn("인용한 기록이 없습니다", state["draft"]["gaps"])
 
+    def test_direct_or_via_question_is_a_path_question(self):
+        self.assertIsNone(search.missing_citation(None, "ReAct는 DPR을 직접 인용해, 아니면 거쳐서 이어져?"))
+
+    def test_premise_with_how_it_connects_is_still_checked(self):
+        with rows(0):
+            self.assertIsNotNone(search.missing_citation(None, "ReAct는 DPR을 직접 인용한 뒤 어떤 과정을 거쳐서 이어졌어?"))
+
 
 if __name__ == "__main__":
     unittest.main()
