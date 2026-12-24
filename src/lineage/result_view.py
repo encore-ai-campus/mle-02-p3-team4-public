@@ -215,6 +215,8 @@ def render_result(s: dict, elapsed: float, used_now: dict, urls: dict) -> None:
     d = s.get("draft") or {}
     if s.get("status") == "answered":
         st.write(re.sub(r"\s*\[\d+(?:\s*,\s*\d+)*\]", "", d.get("answer") or ""))
+        if d.get("warning"):
+            st.warning("주의: " + d["warning"])
         if d.get("dropped"):
             st.caption(f"근거로 확인되지 않아 뺀 주장 {len(d['dropped'])}개")        # 확인되지 않은 문장은 보이지 않는다
     elif s.get("status") == "out_of_scope":
