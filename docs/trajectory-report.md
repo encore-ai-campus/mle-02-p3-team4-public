@@ -65,6 +65,15 @@ Supervisor 방문은 최대 12회이며 넘으면 오류로 끝냅니다. 입력
 | 검사 추론 `none` | 입력 차단 (Supervisor 시작 전) | 차단 |
 | 검사 추론 `low` | 입력 통과 → retriever → planner → reasoner → verifier(통과) → end | 정답 (57개) |
 
+### 사례 4 · 검증을 통과한 답이 출력 검사에서 막힘
+
+| 시점 | 흐름 | 결과 |
+|---|---|---|
+| 수정 전 | retriever → planner → reasoner → verifier(통과) → end → 출력 검사 | 차단 |
+| 지시문 수정 후 | 같은 흐름 | 답 표시 |
+
+원인과 수정은 [Guardrails 명세](guardrails-spec.md)에 있습니다.
+
 ### 남은 실패
 
 - "RETRO가 설명한 DPR의 손실": 근거가 있는데 `verifier(문제) → reasoner → verifier(문제)` 뒤 보류됩니다.

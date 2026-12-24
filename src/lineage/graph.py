@@ -25,7 +25,13 @@ RETURN node.pid AS id, node.title AS title, node.year AS year, coalesce(node.abs
 # 색인은 전체 라벨을 검색한다. 태그 필터는 반환 전에 적용하므로,
 # 같은 DB에 다른 프로젝트가 섞여 있으면 ANN/텍스트 후보 수가 요청보다 적을 수 있다.
 # 본문 청크 (scripts/load_fulltext.py를 실행한 DB에만 있다)
-CHUNK_INDEX = "SHOW INDEXES YIELD name WHERE name = 'chunk_embedding' RETURN name"
+CHUNK_INDEX = """
+SHOW INDEXES YIELD name, state, type, entityType, labelsOrTypes, properties
+WHERE state='ONLINE' AND entityType='NODE' AND labelsOrTypes=['Chunk']
+  AND ((name='chunk_embedding' AND type='VECTOR' AND properties=['embedding'])
+    OR (name='chunk_text' AND type='FULLTEXT' AND properties=['text']))
+RETURN name
+"""
 PAGE_TRANSLATIONS = """
 UNWIND $pages AS ref
 MATCH (p:Page {project:$project, pid:ref.pid, page:ref.page})
@@ -49,8 +55,8 @@ MATCH (p:Paper {pid: c.pid, project:$project})
 WORD_CHUNK = """
 CALL db.index.fulltext.queryNodes('chunk_text', $q, {limit: $pool}) YIELD node AS c, score
 WHERE c.project = $project AND ($ids IS NULL OR c.pid IN $ids)
-MATCH (p:Paper {pid: c.pid, project:$project})
-WITH p, c, score ORDER BY score DESC LIMIT $k
+MATCH (p:Paper {pid: c.pid, project:$project})-[:HAS_PAGE]->(:Page {project:$project})-[:HAS_CHUNK]->(c)
+WITH DISTINCT p, c, score ORDER BY score DESC, c.chunk_id ASC LIMIT $k
 """ + CHUNK_RETURN
 SCOPED_CHUNK = """
 MATCH (p:Paper {project:$project})-[:HAS_PAGE]->(:Page {project:$project})-[:HAS_CHUNK]->(c:Chunk {project:$project})

@@ -385,14 +385,15 @@ def search(session, question: str, forced_route: str | None = None, link: bool =
     if name != "vector" and len(linked) >= 2 and PATH_CUE.search(question):
         between = between_evidence(session, linked)
         evidence += between
-    if query_vector is not None:
+    use_body = query_vector is not None or config.setting("LINEAGE_BODY_SEARCH", config.BODY_SEARCH) == "word"
+    if use_body:
         evidence += body_evidence(session, question, linked, query_vector)
     ordered, used = apply_ranking(question, structural_rank(evidence, linked), query_vector,
                                   ranking or config.setting("LINEAGE_RANKING", config.RANKING))
     if between:                                  # 정확한 경로는 순위와 상관없이 두 인용을 붙여 맨 앞에 둔다
         ordered = _paths_first(ordered, between)
     mark("ranking", "rrf_after_failure" if used.startswith("rrf (") else used)
-    if query_vector is None:
+    if not use_body:
         mark("body_query", "not_used")
     return {"question": question, "linked": linked, "authors": authors, "route": name, "route_reason": reason,
             "ranking": used, "no_citation": missing_citation(session, question) if link else None,
@@ -415,11 +416,19 @@ def word_query(question: str) -> str:
 # ==============================================================
 @tracing.traced("chunk_search", "retriever")
 def chunk_search(session, question: str, query_vector: list, ids: list | None, k: int, mode: str) -> list:
-    """한 범위(ids=None이면 전체)의 청크 상위 k개. mode: vector, word, hybrid(RRF)."""
+    """Search only the configured seed scope; None means every enabled paper."""
+    if mode not in ("word", "vector", "hybrid"):
+        raise ValueError("unknown body search mode")
+    whole_scope = ids is None
+    requested = None if whole_scope else set(ids)
+    ids = [pid for pid in config.BODY_SCOPE if requested is None or pid in requested]
+    if not ids:
+        return []
+    if mode != "word" and query_vector is None:
+        raise ValueError("vector body search requires an embedding")
     found, orders = {}, []                                                                                      # 청크 행과 검색 방식별 순위
     if mode != "word":                                                                                          # 벡터 검색
-        rows = (db.fetch(session, "scoped_chunk", db.SCOPED_CHUNK, ids=ids, k=k * 3, v=query_vector) if ids is not None
-                else db.fetch(session, "vector_chunk", db.VECTOR_CHUNK, k=k * 3, v=query_vector))
+        rows = db.fetch(session, "scoped_chunk", db.SCOPED_CHUNK, ids=ids, k=k * 3, v=query_vector)
         orders.append([r["chunk_id"] for r in rows])                                                            # 벡터 순위
         found.update({r["chunk_id"]: r for r in rows})
     words = word_query(question)                                                                                # 단어 검색어
@@ -430,7 +439,7 @@ def chunk_search(session, question: str, query_vector: list, ids: list | None, k
         for r in rows:
             found.setdefault(r["chunk_id"], r)
     if orders:
-        mark("step", "body_scoped" if ids is not None else "body_global")
+        mark("step", "body_global" if whole_scope else "body_scoped")
     return [found[i] for i in rrf_fusion(orders)[:k]]                                                           # 두 순위를 RRF로 결합
 
 
@@ -439,7 +448,10 @@ def chunk_search(session, question: str, query_vector: list, ids: list | None, k
 # 옮기지 못하면 원래 질문을 쓴다. query_vector는 원래 질문의 임베딩 (없으면 새로 만든다).
 # 입력: 질문, 질문 벡터 / 반환: (검색어, 벡터)
 # ==============================================================
-def body_query(question: str, query_vector: list | None = None) -> tuple[str, list]:
+def body_query(question: str, query_vector: list | None = None) -> tuple[str, list | None]:
+    if config.setting("LINEAGE_BODY_SEARCH", config.BODY_SEARCH) == "word":
+        mark("body_query", "original")
+        return question, None
     if config.setting("LINEAGE_BODY_TRANSLATE", config.BODY_TRANSLATE) == "on" and HANGUL.search(question):
         english = _translation(question)
         if english:
@@ -461,8 +473,14 @@ def body_query(question: str, query_vector: list | None = None) -> tuple[str, li
 # 본문 근거를 쓰는가: 설정이 켜져 있고 청크 색인이 있다.
 # 입력: 세션 / 반환: bool
 # ==============================================================
-def body_ready(session) -> bool:
-    return config.setting("LINEAGE_BODY", config.BODY) == "on" and bool(db.fetch(session, "chunk_index", db.CHUNK_INDEX))
+def body_ready(session, mode=None) -> bool:
+    if config.setting("LINEAGE_BODY", config.BODY) != "on" or not config.BODY_SCOPE:
+        return False
+    if mode is None:
+        mode = config.setting("LINEAGE_BODY_SEARCH", config.BODY_SEARCH)
+    needed = {"word": {"chunk_text"}, "vector": {"chunk_embedding"},
+              "hybrid": {"chunk_embedding", "chunk_text"}}.get(mode)
+    return bool(needed and needed <= {r["name"] for r in db.fetch(session, "chunk_index", db.CHUNK_INDEX)})
 
 
 def _attach_translations(session, items):
@@ -516,10 +534,13 @@ def body_evidence(session, question: str, linked: list, query_vector: list) -> l
         mark("body_query", "not_used")
         return []
     question, query_vector = body_query(question, query_vector)
+    scope = set(config.BODY_SCOPE)
+    linked = list(dict.fromkeys(linked))
+    scoped_linked = [pid for pid in linked if pid in scope]
     items = []
     if linked:
-        each = max(config.BODY_LINKED_K // len(linked), 2)          # 논문마다 따로 찾는다. 한 논문이 자리를 다 가져가지 않게
-        for pid in linked:
+        each = max(config.BODY_LINKED_K // max(len(scoped_linked), 1), 2)          # 논문마다 따로 찾는다. 한 논문이 자리를 다 가져가지 않게
+        for pid in scoped_linked:
             items += body_items(session, question, query_vector, [pid], each, "linked")
         for via, query, k in (("cited", db.CITED_PAPERS, config.BODY_CITED_K),
                               ("follow_up", db.FOLLOW_PAPERS, config.BODY_FOLLOW_K)):
@@ -683,3 +704,5 @@ def gold_hit(res, gold):
     if gold.startswith("C:"):                                   # 본문 청크. 겹침 때문에 같은 문장이 든 청크는 "C:a|C:b"
         return any(e["id"] in gold.split("|") for e in ev)
     raise ValueError(gold)
+
+

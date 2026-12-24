@@ -15,7 +15,7 @@ class GraphProjectScopeTest(unittest.TestCase):
         self.assertIn("c.project = $project", graph.VECTOR_CHUNK)
         self.assertIn("c.project = $project AND ($ids IS NULL OR c.pid IN $ids)", graph.WORD_CHUNK)
         self.assertIn("{limit: $pool}", graph.WORD_CHUNK)
-        self.assertIn("ORDER BY score DESC LIMIT $k", graph.WORD_CHUNK)
+        self.assertIn("ORDER BY score DESC, c.chunk_id ASC LIMIT $k", graph.WORD_CHUNK)
         self.assertIn(":Page {project:$project}", graph.SCOPED_CHUNK)
 
     def test_context_and_relationship_endpoints_are_scoped(self):

@@ -54,6 +54,10 @@ def chat_json(system, user, _trace_name="chat_json", model=None):
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if os.environ.get("OPENAI_TEMPERATURE"):  # 평가 흔들림을 줄일 때만 설정 (기본은 모델 기본값)
         body["temperature"] = float(os.environ["OPENAI_TEMPERATURE"])
+    if os.environ.get("OPENAI_REASONING_EFFORT"):            # 비용을 줄일 때만 설정
+        body["reasoning_effort"] = os.environ["OPENAI_REASONING_EFFORT"]
+    if os.environ.get("OPENAI_MAX_OUTPUT_TOKENS"):           # 호출 1회의 출력 상한
+        body["max_completion_tokens"] = int(os.environ["OPENAI_MAX_OUTPUT_TOKENS"])
     global FAILURES
     with tracing.span(_trace_name, as_type="generation", model=model) as obs:
         try:
