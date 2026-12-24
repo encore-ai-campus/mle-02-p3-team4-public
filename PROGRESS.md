@@ -84,6 +84,9 @@
 
 ## 산출물
 
+- 평가 질문: eval/questions.jsonl
+- RAGAS 평가 리포트: docs/ragas_report.md
+- Trajectory 리포트: docs/trajectory-report.md
 공개 합성 질문과 공개 가능한 집계만 연결합니다. 실제 골든셋·실행 결과 원본·실행 추적 로그는 포함하지 않습니다.
 
 - [평가 정답 ID의 DB 존재 여부 검사 코드](scripts/check_gold_in_db.py) (과거 평가 입력용. 원문 근거의 일치나 최종 평가를 뜻하지 않음)
