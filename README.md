@@ -461,7 +461,7 @@ RAG의 저장 구절은 위 arXiv v1의 인용 번호와 일치합니다. [NeurI
 - 정답 채점과 원문 대조는 사람이 검토하지 않았습니다.
 - 안전 검사는 저장한 문장으로 1회 시험했고, 정상 형태의 질문이 차단되는 경우가 남아 있습니다.
 - 수치 충돌 검사는 답에 백분율이 있을 때만 하고, AI가 한 번 판정합니다. 백분율이 아닌 값의 차이는 찾지 못합니다.
-- Langfuse 화면에서의 수정 전후 비교는 하지 않았습니다.
+- Langfuse의 수정 전후 비교는 기록 2건을 API로 읽어 했습니다([trajectory 리포트](docs/trajectory-report.md)). Langfuse 화면 캡처는 넣지 않았습니다.
 
 ### 안전 검사 예 (전체는 [Guardrails 명세](docs/guardrails-spec.md))
 
