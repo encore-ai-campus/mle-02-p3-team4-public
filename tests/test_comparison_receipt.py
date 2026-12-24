@@ -34,7 +34,7 @@ class ComparisonReceiptTest(unittest.TestCase):
         for terms in ("", "term"):
             with capture("hybrid") as receipt, patch.object(search, "word_query", return_value=terms), \
                     patch.object(search.db, "fetch", return_value=[]) as fetch:
-                search.chunk_search(None, "input", [1], ["p"], 1, "word")
+                search.chunk_search(None, "input", [1], [search.config.BODY_SCOPE[0]], 1, "word")
                 self.assertEqual(fetch.call_count, int(bool(terms)))
                 self.assertEqual(receipt["events"].get("step", []),
                                  ["body_lexical", "body_scoped"] if terms else [])

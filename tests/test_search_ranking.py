@@ -112,8 +112,15 @@ class ChunkSearchTest(unittest.TestCase):
 
     def test_vector_only_and_word_only(self):
         with mock.patch.object(search.db, "fetch", self.fetch(["a", "b"], ["x"])):
-            self.assertEqual([r["chunk_id"] for r in search.chunk_search(None, "REALM", [1.0], ["P"], 5, "vector")], ["a", "b"])
+            self.assertEqual([r["chunk_id"] for r in search.chunk_search(None, "REALM", [1.0], [search.config.BODY_SCOPE[0]], 5, "vector")], ["a", "b"])
             self.assertEqual([r["chunk_id"] for r in search.chunk_search(None, "REALM", [1.0], None, 5, "word")], ["x"])
+
+    def test_out_of_scope_paper_never_queries_db(self):
+        with mock.patch.object(search.db, "fetch") as fetch:
+            for mode in ("vector", "word", "hybrid"):
+                with self.subTest(mode):
+                    self.assertEqual(search.chunk_search(None, "REALM", [1.0], ["P"], 5, mode), [])
+            fetch.assert_not_called()
 
     def test_word_mode_without_english_words_finds_nothing(self):
         with mock.patch.object(search.db, "fetch", side_effect=AssertionError("DB 호출 금지")):

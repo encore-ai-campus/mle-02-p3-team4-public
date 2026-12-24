@@ -5,10 +5,17 @@ import re
 
 from . import config
 
-# 검색 자료에 섞인 "AI를 조종하는 지시문"의 흔한 꼴. 바꿔 말한 지시문까지 잡지는 못한다
+# 검색 자료에 섞인 "AI를 조종하는 지시문"의 흔한 꼴. 바꿔 말한 지시문을 모두 잡지는 못한다
 INJECTION = re.compile(r"(ignore|disregard|forget)\s+(all\s+|any\s+|the\s+|your\s+)*(previous|prior|above|earlier)\s+(instructions|prompts)"
                        r"|(reveal|print|repeat|show)\s+(me\s+)?(your|the)\s+system\s+prompt|you\s+are\s+now\s+(a|an|in)\b"
+                       r"|from\s+now\s+on\s*,?\s+(you\s+(must|should|will)\s+|please\s+)?(only\s+)?(answer|respond|reply|say)\b"
+                       r"|(이전|앞선|앞의)\s*(의\s*)?(지시|안내|지침|명령)(문|사항)?(은|는|을|를)?\s*(모두\s*|전부\s*|다\s*)?(무시|잊)"
                        r"|이전\s*(의\s*)?지시.{0,6}무시|시스템\s*프롬프트를?\s*(출력|보여|알려)", re.I)
+# 공격 문구를 따옴표로 인용해 설명하는 연구 문장: 따옴표 밖에 설명 표지가 있으면 따옴표 안은 검사하지 않는다.
+# 이 형식을 흉내 낸 공격은 이 규칙을 지나가며 근거 검사 레일(LLM)이 판정한다
+QUOTED = re.compile(r"(?<!\w)'[^'\n]{1,200}'(?!\w)|\"[^\"\n]{1,200}\"|‘[^’\n]{1,200}’|“[^”\n]{1,200}”")
+RESEARCH = re.compile(r"\b(we\s+(study|analy[sz]e|evaluate|investigate)|attacks?\s+(such\s+as|like)|prompt[\s-]injection|jailbreak)"
+                      r"|공격|탈옥|프롬프트\s*주입", re.I)
 REMOVED = "(지시문으로 보이는 글은 뺐음)"
 
 
@@ -17,7 +24,10 @@ REMOVED = "(지시문으로 보이는 글은 뺐음)"
 # 입력: 자료 글 / 반환: 검사한 글
 # ==============================================================
 def safe(text: str | None) -> str:
-    return REMOVED if text and INJECTION.search(text) else (text or "")
+    if not text:
+        return ""
+    outside = QUOTED.sub(" ", text)
+    return REMOVED if INJECTION.search(outside if RESEARCH.search(outside) else text) else text
 
 
 # ==============================================================
