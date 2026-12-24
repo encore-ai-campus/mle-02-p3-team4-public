@@ -1,6 +1,6 @@
 # RAGAS 평가 보고서 · 2026-12-24
 
-코드를 고정한 뒤 [확정 질문 30개](../eval/questions.jsonl)를 한 번 실행한 답을 채점했습니다. 실행 조건은 [실행 조건 기록](evaluation-record-20261224.md), 정답 판정 결과는 [README](../README.md#evaluation)에 있습니다. 정답표, 답 원문, 근거 원문은 공개하지 않습니다.
+코드를 고정한 뒤 [확정 질문 30개](../eval/questions.jsonl)를 한 번 실행한 답을 채점했습니다. 실행 조건은 [실행 조건 기록](evaluation-record-20261224.md), 정답 판정 결과는 [README](../README.md#evaluation)에 있습니다. 답 원문과 근거 원문은 공개하지 않습니다. 문항별 점수는 [문항별 결과](eval-results.md)에 있습니다.
 
 | 유형 | 채점한 답 | Faithfulness | Answer Relevancy |
 |---|---|---|---|
@@ -13,6 +13,15 @@
 - **낮은 사례:** 두 단계 경로 질문 2개의 Faithfulness가 0.00과 0.20입니다. 근거를 다시 대조했지만 원인은 확정하지 못했습니다.
 - 채점 모델도 실행마다 조금 다르게 판정합니다. 채점 모델과 문항이 달라 12/16 RAGAS 값과 비교할 수 없습니다.
 - 1차 실행의 답 20개를 원문과 대조했을 때 주장 44개 중 3개는 붙은 인용 위치가 그 주장을 뒷받침하지 않았습니다. 최종 실행의 답은 같은 방식으로 대조하지 않았습니다.
+
+## 실행 방법과 점수의 지위
+
+```bash
+uv run --locked python -B scripts/ragas_eval.py --local-judge --openai-embed --input <비공개 채점 입력> --references none --out <결과 파일>
+```
+
+- 로컬 모델 채점은 코드가 결과 파일에 `current_certified: false`(비공식 점수)로 표시합니다. 위 표는 이 방식의 1회 채점값입니다.
+- 코드의 `--execute` 경로는 비활성화되어 있습니다. 채점 입력에는 답과 근거 원문이 있어 공개하지 않습니다.
 
 ## 대표 오류
 

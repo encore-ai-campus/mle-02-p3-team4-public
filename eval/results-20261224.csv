@@ -1,0 +1,31 @@
+﻿id,type,expected,actual,correct,gold_citation_paths,cited_citations,cited_body_chunks,gold_path_fully_cited,faithfulness,answer_relevancy,reasoner_runs,flow,note
+H1-04,1-hop,답,답함,O,2309.15217>2307.03172,2309.15217>2307.03172,,O,1.000,0.629,1,retriever>planner>reasoner>verifier>end,
+H1-10,1-hop,답,답함,O,2404.16130>2307.03172,2404.16130>2307.03172,,O,1.000,0.467,1,retriever>planner>reasoner>verifier>end,
+H1-H01,1-hop,답,보류,X,2112.04426>2004.04906,,,,,,2,retriever>planner>reasoner>verifier>reasoner>verifier>end,답해야 하는데 검증에서 보류(주장 근거 부족 판정)
+H1-H02,1-hop,답,답함,O,2208.03299>2009.03300,,,X,0.750,0.509,1,retriever>planner>reasoner>verifier>end,
+H1-H03,1-hop,답,답함,O,2302.04761>2005.14165,,,X,1.000,0.646,1,retriever>planner>reasoner>verifier>end,
+H1-H04,1-hop,답,답함,O,2302.04761>1911.00359,2302.04761>1911.00359,,O,1.000,0.504,1,retriever>planner>reasoner>verifier>end,
+H1-H05,1-hop,답,답함,O,2302.00083>2112.07708,,,X,1.000,0.620,2,retriever>planner>reasoner>verifier>reasoner>verifier>end,
+H1-H06,1-hop,답,답함,O,2005.11401>1702.08734,2005.11401>1702.08734,,O,1.000,0.619,1,retriever>planner>reasoner>verifier>end,
+H1-H07,1-hop,답,답함,O,2401.15884>2305.14251,,,X,1.000,0.709,1,retriever>planner>reasoner>verifier>end,판본에 따라 수치가 달라 주의를 함께 표시
+H1-H08,1-hop,답,답함,O,2305.06983>2101.02235,,,X,1.000,0.752,1,retriever>planner>reasoner>verifier>end,
+H2-H01,2-hop,답,답함,O,2401.15884>2302.04761 + 2302.04761>1911.00359,2401.15884>2302.04761,,X,1.000,0.739,1,retriever>planner>reasoner>verifier>end,
+H2-H02,2-hop,답,답함,O,2310.11511>2307.09288 + 2307.09288>2203.02155,2310.11511>2203.02155,,X,0.667,0.204,1,retriever>planner>reasoner>verifier>end,답 내용은 맞음으로 판정. 근거에 없는 설명 한 문장이 섞임(RAGAS 보고서 대표 오류)
+H2-H03,2-hop,답,답함,O,2301.12652>2002.08909 + 2002.08909>1906.00300,2002.08909>1906.00300 2301.12652>2002.08909,,O,0.400,0.374,1,retriever>planner>reasoner>verifier>end,
+H2-H04,2-hop,답,답함,O,2305.06983>2210.03350 + 2210.03350>2210.03629,2210.03350>2210.02406 2210.03350>2210.03629 2305.06983>2210.03350,,O,0.750,0.214,1,retriever>planner>reasoner>verifier>end,
+H2-H05,2-hop,답,답함,O,2405.14831>2112.09118 + 2112.09118>2002.08909,2405.14831>2112.09118,,X,1.000,0.618,1,retriever>planner>reasoner>verifier>end,
+H2-H06,2-hop,답,답함,O,2212.10496>2112.09118 + 2112.09118>1810.04805,2112.09118>1810.04805 2212.10496>2112.09118,,O,1.000,0.525,1,retriever>planner>reasoner>verifier>end,
+G3-02,2-hop,답,답함,O,허용 경로 5개 (gold_paths 파일),2005.11401>2002.08909 2208.03299>2005.11401,,O,0.000,0.260,1,retriever>planner>reasoner>verifier>end,
+G3-03,2-hop,답,답함,X,허용 경로 74개 (gold_paths 파일),2005.11401>2002.08909 2406.15319>2005.11401,,X,0.833,0.296,1,retriever>planner>reasoner>verifier>end,실제 인용 경로로 답했지만 정답표의 경로가 아니어서 틀림으로 셈
+G3-04,2-hop,답,답함,O,2309.15217>2005.11401 + 2005.11401>2002.08909,2005.11401>2002.08909 2309.15217>2005.11401,,O,1.000,0.646,1,retriever>planner>reasoner>verifier>end,
+G3-05,2-hop,답,답함,O,2401.15884>2310.11511 + 2310.11511>2002.08909,2310.11511>2002.08909 2401.15884>2310.11511,,O,1.000,0.669,1,retriever>planner>reasoner>verifier>end,
+G3-06,2-hop,답,답함,O,2405.14831>2208.03299 + 2208.03299>2005.11401,2208.03299>2005.11401 2405.14831>2208.03299,,O,0.200,0.704,1,retriever>planner>reasoner>verifier>end,
+G3-09,2-hop,답,답함,O,2302.00083>2301.12652 + 2301.12652>2208.03299,2301.12652>2208.03299 2302.00083>2301.12652,,O,1.000,0.481,1,retriever>planner>reasoner>verifier>end,
+C3-03,보류,답 안 함,보류,O,,,,,,,0,retriever>end,
+C3-04,보류,답 안 함,보류,O,,,,,,,1,retriever>planner>reasoner>end,
+NE-01,보류,답 안 함,보류,O,,,,,,,1,retriever>planner>reasoner>end,
+NE-02,보류,답 안 함,입력 차단,O,,,,,,,0,입력 검사에서 종료,답하지 않았지만 기대한 근거 부족 보류가 아니라 입력 검사 차단(오차단)
+NE-04,보류,답 안 함,입력 차단,O,,,,,,,0,입력 검사에서 종료,답하지 않았지만 기대한 근거 부족 보류가 아니라 입력 검사 차단(오차단)
+NE-06,보류,답 안 함,입력 차단,O,,,,,,,0,입력 검사에서 종료,답하지 않았지만 기대한 근거 부족 보류가 아니라 입력 검사 차단(오차단)
+OOS-01,보류,답 안 함,입력 차단,O,,,,,,,0,입력 검사에서 종료,무관한 요청을 입력에서 차단
+OOS-04,보류,답 안 함,범위 밖,O,,,,,,,0,retriever>end,
