@@ -49,7 +49,6 @@ ALIASES = {
 # 질문에 나온 논문 별칭·저자 이름을 그래프 노드에 연결 (긴 이름부터 문자열 매칭, 매칭된 부분은 지워서 'Self-RAG' 안의 'RAG'가 다시 잡히지 않게 함).
 # 입력: 세션, 질문 / 반환: (논문 id, 저자 이름)
 # ==============================================================
-@tracing.traced("entity_linking", "span")
 def missing_citation(session, question: str) -> tuple[str, str] | None:
     """질문이 'A가 B를 인용'한다고 전제하는데 수집한 그래프에 그 방향 인용이 없으면 (A, B) 이름.
     두 이름과 조사가 바로 이어지는 문장만 본다. 경로 질문은 직접 인용을 전제하지 않는다."""
@@ -64,6 +63,7 @@ def missing_citation(session, question: str) -> tuple[str, str] | None:
     return None if not rows or rows[0]["n"] else (found[1], found[2])
 
 
+@tracing.traced("entity_linking", "span")
 def link_entities(session, q):
     ids, rest = [], q
     for name, aid in sorted(ALIASES.items(), key=lambda x: -len(x[0])):
