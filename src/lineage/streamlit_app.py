@@ -12,6 +12,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))                      # streamlit run은 스크립트 폴더만 경로에 넣는다
+sys.path.append(str(ROOT))                                  # 기본 모드의 합성 데모(demo.py)는 저장소 맨 위에 있다
 from lineage import config, graph, query_log, resilience  # noqa: E402
 from lineage.advanced import TECHNIQUES  # noqa: E402
 from lineage.app import run_question, run_search  # noqa: E402
