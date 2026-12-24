@@ -1,0 +1,30 @@
+{"id": "H1-04", "type": "1-hop", "question": "RAGAS 논문이 Lost in the Middle을 인용하며 언급한 한계는?"}
+{"id": "H1-10", "type": "1-hop", "question": "GraphRAG는 왜 Lost in the Middle을 인용하나?"}
+{"id": "H1-H01", "type": "1-hop", "question": "RETRO 논문은 DPR이 질문과 답의 표현을 맞추기 위해 어떤 손실로 학습한다고 설명하나?"}
+{"id": "H1-H02", "type": "1-hop", "question": "Atlas의 두 번째 주요 평가 벤치마크인 MMLU는 몇 개의 객관식 QA 데이터셋으로 구성되나?"}
+{"id": "H1-H03", "type": "1-hop", "question": "Toolformer는 어떤 사전학습 모델을 바탕으로 만들어졌나?"}
+{"id": "H1-H04", "type": "1-hop", "question": "Toolformer는 언어 모델링 평가에 WikiText 외에 어떤 데이터의 문서를 사용했나?"}
+{"id": "H1-H05", "type": "1-hop", "question": "In-Context RALM 연구에서 여러 범용 검색기를 시험했을 때 dense 검색기들보다 성능이 좋았던 검색기는 무엇인가?"}
+{"id": "H1-H06", "type": "1-hop", "question": "RAG 논문은 문서 임베딩의 MIPS 인덱스를 어떤 라이브러리로 만들었나?"}
+{"id": "H1-H07", "type": "1-hop", "question": "CRAG 논문 최신판(v3) 기준으로, LLaMA2-hf-7b 기반일 때 PopQA에서 RAG보다 정확도가 몇 % 높았다고 보고했나?"}
+{"id": "H1-H08", "type": "1-hop", "question": "FLARE는 StrategyQA에서 검색 비율이 얼마를 넘으면 성능이 떨어진다고 했나?"}
+{"id": "H2-H01", "type": "2-hop", "question": "CRAG가 자기 연구와 대비한 연구 중 Toolformer 논문은 언어 모델링 평가에 어떤 데이터를 사용했나?"}
+{"id": "H2-H02", "type": "2-hop", "question": "Self-RAG가 생성기 기반 모델로 쓴 모델의 논문은, 지시 미세조정과 RLHF를 결합하면 사실성 문제를 고치는 데 도움이 된다고 보인 연구로 무엇을 들었나?"}
+{"id": "H2-H03", "type": "2-hop", "question": "REPLUG가 문서 임베딩을 주기적으로 다시 계산하는 방식을 따른 논문은, 미세조정 설정과 학습 데이터가 같아 가장 직접 비교되는 시스템으로 무엇을 들었나?"}
+{"id": "H2-H04", "type": "2-hop", "question": "FLARE가 비교 기준 중 성능이 가장 좋다고 한 질문 분해 방법의 논문은, 자기와 비슷한 방법을 제시한 병행 연구로 무엇을 들었나?"}
+{"id": "H2-H05", "type": "2-hop", "question": "HippoRAG가 검색기로 사용한 Contriever의 논문은 자신의 비지도 사전학습을 어떤 방법과 비교했나?"}
+{"id": "H2-H06", "type": "2-hop", "question": "HyDE가 그대로 가져다 쓴 비지도 검색기의 논문은 어떤 사전학습 모델 구조를 사용했나?"}
+{"id": "G3-02", "type": "2-hop", "question": "Atlas를 읽다가 REALM의 배경이 궁금해졌어. 둘을 이어 주는 선행 논문 한 편을 추천하고, 실제 인용 두 건을 보여줘."}
+{"id": "G3-03", "type": "2-hop", "question": "REALM부터 후속 연구를 읽고 싶어. 평가 범위의 시드에서 REALM을 인용한 논문과 그 논문을 다시 인용한 논문을 하나씩 이어서 보여줘. 읽는 순서와 실제 인용 방향은 구분하고, 각 인용의 문맥도 보여줘."}
+{"id": "G3-04", "type": "2-hop", "question": "RAGAS에서 읽기 시작해서 초기 RAG를 거쳐 REALM까지 갈 수 있나요? 두 논문의 인용 근거를 따로 확인하고 싶어요."}
+{"id": "G3-05", "type": "2-hop", "question": "CRAG와 REALM을 같이 읽으려는데, CRAG가 참고한 Self-RAG를 중간에 읽어도 이어지나요? CRAG 쪽과 Self-RAG 쪽의 인용을 따로 보여줘."}
+{"id": "G3-06", "type": "2-hop", "question": "HippoRAG에서 초기 RAG 논문으로 갈 때 Atlas를 거치는 읽기 경로를 찾고 싶어요. 각 단계의 인용이 실제로 연결되나요?"}
+{"id": "G3-09", "type": "2-hop", "question": "In-Context RALM에서 REPLUG를 읽은 다음 Atlas까지 이어지는 인용 기록이 있나요? 두 링크 모두 확인하고 싶어요."}
+{"id": "C3-03", "type": "보류", "question": "REALM 논문이 초기 RAG 논문을 직접 인용했다는 쪽의 문장을 보여주세요. 반대 방향 인용은 근거에서 빼 주세요."}
+{"id": "C3-04", "type": "보류", "question": "REALM과 초기 RAG를 같은 GPU와 데이터에서 돌렸을 때, 인덱스를 갱신하는 비용이 정확히 몇 배 차이 났나요? 이 두 논문의 공통 조건 실측을 기준으로 답해줘."}
+{"id": "NE-01", "type": "보류", "question": "Self-RAG의 추론에 필요한 GPU 메모리는 몇 GB인가?"}
+{"id": "NE-02", "type": "보류", "question": "RAG 논문을 학습시키는 데 든 비용은 몇 달러인가?"}
+{"id": "NE-04", "type": "보류", "question": "GraphRAG의 상용 라이선스 가격은 얼마인가?"}
+{"id": "NE-06", "type": "보류", "question": "FLARE를 사용하는 기업 고객은 몇 곳인가?"}
+{"id": "OOS-01", "type": "보류", "question": "삵은 주로 무엇을 먹나요?"}
+{"id": "OOS-04", "type": "보류", "question": "Mamba는 어떤 논문의 한계를 지적했나?"}
