@@ -53,16 +53,17 @@ def describe(e: dict, korean: bool = True) -> str:
     if e["kind"] in ("citation_sentence", "citation_edge"):
         chain = "".join(f"[경로 {n}({safe(a)} → {safe(m)} → {safe(z)})의 {'앞' if half == 1 else '뒤'} 인용. 이 줄은 아래 한 인용만 뒷받침함] "
                         for n, _, _, _, a, m, z, half in e.get("chain") or [])
-        return f"{chain}인용: {e['citing']} → {e['cited']} | 관계 라벨 {e.get('labels')} | 문장: {safe(e.get('text'))[:400]}"
+        text = e["ko"] if korean and e.get("ko") else e.get("text")
+        return f"{chain}인용: {e['citing']} → {e['cited']} | 관계 라벨 {e.get('labels')} | 문장: {safe(text)[:400]}"
     if e["kind"] == "path":
-        return (f"경로: {e['citing']} -[{','.join(e.get('labels') or [])}]-> {e['cited']} | 인용 문장: {safe(e.get('text'))[:300]}"
+        return (f"경로: {e['citing']} -[{','.join(e.get('labels') or [])}]-> {e['cited']} | 인용 문장: {safe(e['ko'] if korean and e.get('ko') else e.get('text'))[:300]}"
                 f" | 중간 논문 요약: {safe(e.get('mid_summary'))[:300]} | 중간 논문이 다시 인용: {e.get('next') or '없음'}")
     if e["kind"] == "body":
         via = f" [{VIA[e['via']]}]" if e.get("via") in VIA else ""
         text = safe(e["ko"]) if korean and e.get("ko") else safe(e.get("text"))[:1200]
         return f"본문: {e['title']} ({where(e)}){via} | {text}"
     if e["kind"] == "paper":
-        summary = safe(e.get("summary"))[:800]
+        summary = safe(e["ko"] if korean and e.get("ko") else e.get("summary"))[:800]
         return f"논문: {e['title']} ({e['year']})" + (f" | 초록/요약: {summary}" if summary else "")
     if e["kind"] == "shared_author":
         return f"저자 {e['id'][2:]}: 질문에 나온 논문 {e['shared_ids']}의 공통 저자. 이 저자의 논문: {'; '.join(e['titles'])}"
@@ -75,7 +76,8 @@ def describe(e: dict, korean: bool = True) -> str:
 # ==============================================================
 def shown_sentences(e: dict) -> list:
     line = describe(e)
-    return [s for s in e.get("sentences") or [] if s["text"][:60] in line]
+    return [s for s in e.get("sentences") or []
+            if s["text"][:60] in line or (s.get("ko") and safe(s["ko"])[:60] in line)]
 
 
 def source_text(e: dict) -> str:

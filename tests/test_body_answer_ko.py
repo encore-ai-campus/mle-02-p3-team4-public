@@ -90,10 +90,10 @@ class BodyAnswerKo(unittest.TestCase):
         with patch.object(result_view, "st") as st:
             result_view.show_body(dict(ROW, ko="번역"))
             self.assertEqual(st.method_calls, [call.caption("Claude 번역·사람 검토 전"),
-                                              call.text("번역"), call.expander("영어 원문"), call.text("original")])
+                                              call.text("번역")])
         with patch.object(result_view, "st") as st:
             result_view.show_body(dict(ROW, ko="번역", page_text="full english page"))
-            self.assertIn(call.text("full english page"), st.method_calls)
+            self.assertNotIn(call.text("full english page"), st.method_calls)
         with patch.object(result_view, "st") as st:
             result_view.show_body(ROW)
             self.assertEqual(st.method_calls, [call.text("original")])

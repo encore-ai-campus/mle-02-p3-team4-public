@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 import streamlit as st                                              # 화면 표시
 
 from . import config, tracing                              # 표시 상한과 문장 정렬
-from .evidence import claim_entries, shown_sentences, where, unique_pages, source_text          # 근거 문장과 본문 위치
+from .evidence import claim_entries, shown_sentences, where, unique_pages          # 근거 문장과 본문 위치
 
 LABEL_KO = {"CRITIQUES": "한계 지적", "CONTRASTS": "차별화", "OUTPERFORMS": "성능 우위", "COMPARES": "비교",
             "EXTENDS": "확장", "USES": "사용", "CITES_FINDING": "발견 인용", "BACKGROUND": "배경",
@@ -62,11 +62,10 @@ def show_sentences(sentences, urls):
         cid = sentence["cid"]
         url = urls.get(cid.split(">")[0])
         source = f" · [원문 논문]({url})" if url else ""
-        if sentence.get("ko"):
+        ko = sentence.get("ko") or sentence.get("screen_ko")
+        if ko:
             st.caption(f"인용 문장 `{cid}`{source} · Claude 번역·사람 검토 전")
-            st.text(sentence["ko"])
-            with st.expander("영어 원문"):
-                st.text(sentence["text"])
+            st.text(ko)
         else:
             st.caption(f"인용 문장 `{cid}`{source}  \n{sentence['text'][:600]}")
 
@@ -77,7 +76,7 @@ def show_sentences(sentences, urls):
 # ==============================================================
 def attach_citation_korean(sess, state):
     sentences = [s for e in state.get("evidence") or [] for s in e.get("sentences") or []]
-    if state.get("status") != "answered" or not sentences:
+    if not sentences:
         return
     rows = sess.run("MATCH (c:CitationContext {project:$project}) "
                     "WHERE c.cid IN $cids AND c.ko_text IS NOT NULL "
@@ -88,6 +87,9 @@ def attach_citation_korean(sess, state):
         ko = korean.get((s["cid"], " ".join(s["text"].split())))
         if ko:
             s["ko"] = ko
+    for e in state.get("evidence") or []:           # 검색 뒤에 더한 근거도 목록에서 한글로 보인다
+        if e.get("kind") != "body" and any(s.get("ko") for s in e.get("sentences") or []):
+            e["screen_ko"] = " / ".join(dict.fromkeys(s.get("ko") or s["text"] for s in e["sentences"]))
 
 
 # ==============================================================
@@ -107,8 +109,6 @@ def show_body(e):
     if e.get("ko"):
         st.caption("Claude 번역·사람 검토 전")
         st.text(e["ko"])
-        with st.expander("영어 원문"):
-            st.text(source_text(e))
     else:
         st.text(e["text"])
 
@@ -119,7 +119,7 @@ def show_preview(e):
         st.text(prefix)
         show_body(e)
     else:
-        st.text(f"{prefix} {(e.get('text') or e.get('title') or '')[:200]}")
+        st.text(f"{prefix} {(e.get('ko') or e.get('screen_ko') or e.get('text') or e.get('title') or '')[:200]}")
 
 
 # ==============================================================
@@ -264,7 +264,7 @@ def render_result(s: dict, elapsed: float, used_now: dict, urls: dict) -> None:
                             st.caption("이 근거에는 인용 문장이 없습니다 (인용 관계와 라벨만).")
                         if e.get("kind") == "path":
                             if e.get("next"):
-                                st.text("후속 인용 후보: " + e["next"])
+                                st.text("후속 인용 후보: " + re.sub(r"\[([A-Z_,]+)\]", lambda m: f"[{labels_ko(m[1].split(','))}]", e["next"]))
                             st.caption("이 항목은 첫 번째 인용 관계만 설명합니다. 후속 관계의 원문 구절은 별도로 확인해야 합니다.")
                     elif e["kind"] == "body":
                         st.text(f"{e['title']} · {where(e)} · 본문 {i[2:]}")
