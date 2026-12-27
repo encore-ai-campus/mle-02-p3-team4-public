@@ -1,0 +1,1 @@
+earth-mask.png: Natural Earth 1:50m land (https://www.naturalearthdata.com), public domain. 지구 배경용 육지 지도로 다시 그렸다.

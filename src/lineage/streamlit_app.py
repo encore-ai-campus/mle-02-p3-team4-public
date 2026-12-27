@@ -13,7 +13,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))                      # streamlit run은 스크립트 폴더만 경로에 넣는다
 sys.path.append(str(ROOT))                                  # 기본 모드의 합성 데모(demo.py)는 저장소 맨 위에 있다
-from lineage import config, graph, query_log, resilience  # noqa: E402
+from lineage import config, graph, query_log, resilience, web_view  # noqa: E402
 from lineage.advanced import TECHNIQUES  # noqa: E402
 from lineage.app import run_question, run_search  # noqa: E402
 from lineage.llm import USAGE  # noqa: E402
@@ -33,6 +33,37 @@ def resources():
     driver, session = graph.connect()
     session.close()                                 # 세션은 스레드 사이에 공유하지 않고 요청마다 연다
     return driver
+
+
+# ==============================================================
+# 발표용 화면 (LINEAGE_SIMPLE_VIEW=on). 검색 첫 화면과 답·인용 관계·근거를 한 장에 보여 준다.
+# 입력: 없음 / 반환: 없음 (화면 표시)
+# ==============================================================
+@st.cache_data(show_spinner=False)
+def paper_graph() -> dict:
+    with graph.open_session(resources()) as sess:
+        return web_view.read_graph(sess)
+
+
+def tab_web():
+    try:
+        papers = paper_graph()
+    except Exception as exc:
+        print(f"배경 그래프를 읽지 못했습니다: {type(exc).__name__}", flush=True)
+        papers = {"nodes": [], "edges": []}            # 배경 그래프를 못 읽어도 질문은 할 수 있다
+    result = st.session_state.get("result")
+    out = web_view.page(papers, result, st.session_state.get("asked", ""), st.session_state.get("turn", 0))
+    if out.ask:
+        st.session_state["asked"] = out.ask.strip()
+        st.session_state["result"] = execute(out.ask.strip(), None, search_only=False)
+        st.session_state["turn"] = st.session_state.get("turn", 0) + 1
+        st.rerun()                                     # 결과를 넣어 화면을 다시 그린다
+    if out.home:
+        st.session_state.pop("result", None)
+        st.session_state.pop("asked", None)
+        st.rerun()
+    if result and "state" not in result:               # 실행 오류는 기존 표시를 쓴다
+        show_result(result)
 
 
 # ==============================================================
@@ -157,6 +188,9 @@ def main():
     if os.environ.get("LINEAGE_ENABLE_LIVE") != "1":
         from demo import main as synthetic_demo
         synthetic_demo()
+        return
+    if web_view.enabled():
+        tab_web()
         return
     st.warning("Live mode requires your own licensed corpus, database, and provider credentials.")
     st.title("논문 계보 GraphRAG")
