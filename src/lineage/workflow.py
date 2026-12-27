@@ -11,6 +11,7 @@
 다음 작업은 agents.py 가 정하고, 검증은 verify.py 가 한다.
 DB 세션은 State 에 넣지 않고 요청마다 context 로 전달한다 (컴파일된 workflow 는 모든 요청이 공유).
 """
+import re
 from typing import Any, TypedDict                                   # State·Context 정의
 
 from langgraph.graph import END, StateGraph                         # LangGraph 공식 API
@@ -65,6 +66,9 @@ def retriever_node(s: State, runtime: Runtime[Context]) -> dict:
     return retrieval_state(s, res)
 
 
+POINTING = re.compile(r"^\s*(그|이|저|해당) ?(논문|연구)")    # 질문 맨 앞의 지시어
+
+
 # ==============================================================
 # 검색 결과를 State 변경분으로 바꿈: 범위 밖·쓸 근거 없음 판단 (DB·API 없음)
 # 입력: State, search 결과 / 반환: {evidence, linked, route, ..., trace[, status, draft, insufficient]}
@@ -80,7 +84,13 @@ def retrieval_state(s: State, res: dict) -> dict:
         st["advanced"] = res["advanced"]
     if not res["linked"] and not res["authors"] and top < config.MIN_VECTOR_SCORE:
         st["status"] = "out_of_scope"
-    if res.get("unknown"):
+    if not res["linked"] and not res["authors"] and POINTING.match(s.get("question") or ""):
+        # 가리키는 대상이 없는 질문("그 논문은…")은 추측하지 않고 되묻는다
+        st |= {"insufficient": True, "status": "held",
+               "draft": {"answerable": False, "answer": "", "claims": [],
+                         "gaps": "어느 논문을 말씀하시는지 알 수 없습니다. 논문 제목을 알려 주세요."},
+               "trace": step({"trace": st["trace"]}, "retriever: 가리키는 논문이 없음 → 되묻기")}
+    elif res.get("unknown"):
         # 그래프에 없는 대상(예: Mamba)을 묻는다 → LLM에 넘기지 않고 보류
         st["status"] = "out_of_scope"
         st["trace"] = step({"trace": st["trace"]}, f"retriever: 그래프에 없는 이름 {res['unknown']} → 보류")

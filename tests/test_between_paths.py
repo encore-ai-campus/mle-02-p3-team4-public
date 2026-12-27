@@ -52,5 +52,30 @@ class BetweenPathsTest(unittest.TestCase):
             self.assertIsNone(search.PATH_CUE.search(question), question)
 
 
+    def test_cue_plain_wording(self):
+        for question in ("A 논문은 B 논문을, B 논문은 C 논문을 인용했어?", "CRAG 논문의 참고문헌 중에서, DPR 논문을 인용한 논문은?",
+                         "IRCoT 논문의 저자들이 직접 읽은 논문 중, FiD 논문을 인용한 것은 뭐야?",
+                         "GraphRAG 논문이 인용한 논문 중에서, RETRO 논문을 인용한 것은?",
+                         "CRAG 논문이 인용한 논문 중에서 DPR 논문을 다시 인용한 논문 한 편을 보여 줘."):
+            self.assertTrue(search.PATH_CUE.search(question), question)
+        for question in ("RAG 논문은 REALM 논문을 인용했어?", "참고문헌 중에서 DPR을 어떻게 썼어?"):
+            self.assertIsNone(search.PATH_CUE.search(question), question)
+
+    def test_full_title_before_alias(self):
+        title = "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions"
+        rows = {"paper_titles": [{"id": "2212.10509", "title": title}], "author_names": []}
+        with patch.object(search.db, "fetch", lambda session, stage, query, **params: rows[stage]):
+            ids, _ = search.link_entities(None, f"「{title}」 논문은 DPR을 어떻게 써?")
+        self.assertEqual(ids, ["2212.10509", "2004.04906"])      # 제목 속 'Chain-of-Thought' 논문은 안 잡힌다
+
+    def test_missing_citation_with_full_title(self):
+        title = "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection"
+        rows = {"paper_titles": [{"id": "2310.11511", "title": title}], "cites_exists": [{"n": 0}]}
+        with patch.object(search.db, "fetch", lambda session, stage, query, **params: rows[stage]):
+            for question in (f"「{title}」 논문은 HyDE 논문의 방법을 인용하며 어떤 평가를 했어?",
+                             f"{title} 논문은 HyDE 논문을 인용하며 뭐라고 했어?"):
+                self.assertEqual(search.missing_citation(None, question), ("Self-RAG", "HyDE"), question)
+
+
 if __name__ == "__main__":
     unittest.main()
