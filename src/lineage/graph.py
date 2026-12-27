@@ -65,6 +65,17 @@ WITH DISTINCT p, c
 WITH p, c, vector.similarity.cosine(c.embedding, $v) AS score
 ORDER BY score DESC LIMIT $k
 """ + CHUNK_RETURN
+# 한글 번역 조각 (config.BODY_LANG="ko"). 영어 조회와 노드·색인 이름만 다르다
+# 근거에 붙일 한글 번역
+KO_CONTEXTS = "UNWIND $ids AS cid MATCH (x:CitationContext {cid: cid, project:$project}) WHERE x.ko_text IS NOT NULL RETURN x.cid AS id, x.ko_text AS ko"
+KO_ABSTRACTS = "UNWIND $ids AS pid MATCH (p:Paper {pid: pid, project:$project}) WHERE p.abstract_ko IS NOT NULL RETURN p.pid AS id, p.abstract_ko AS ko"
+
+
+def korean(query: str) -> str:
+    return (query.replace("'ctx_embedding'", "'ko_ctx_embedding'").replace("'paper_embedding'", "'ko_paper_embedding'").replace("chunk_embedding", "ko_chunk_embedding").replace("'chunk_text'", "'ko_chunk_text'")
+            .replace("HAS_CHUNK", "HAS_KO_CHUNK").replace("c:Chunk ", "c:KoChunk "))
+
+
 # 이름 나온 논문이 인용한 앞 논문 가운데 본문이 있는 것. 인용 경로의 앞쪽 원문을 붙인다
 CITED_PAPERS = """
 MATCH (p:Paper {project:$project})-[:CITES]->(o:Paper {project:$project})
@@ -116,6 +127,18 @@ UNWIND rows AS r
 RETURN r.citing_id AS citing_id, r.citing AS citing, r.cited_id AS cited_id, r.cited AS cited, r.labels AS labels,
        r.label_source AS label_source, r.sentences AS sentences, [s IN r.sentences | s.text] AS texts
 """
+# 두 논문이 함께 인용한 논문. 양쪽 인용 문장이 모두 있는 것을 먼저
+COMMON_CITED = """
+MATCH (a:Paper {pid:$a, project:$project})-[r1:CITES]->(m:Paper {project:$project})<-[r2:CITES]-(b:Paper {pid:$b, project:$project})
+OPTIONAL MATCH (x:CitationContext {project:$project})-[:FROM]->(a), (x)-[:ABOUT]->(m)
+WITH a, b, m, r1, r2, collect(CASE WHEN x IS NULL THEN null ELSE {cid: x.cid, text: x.text} END)[0..2] AS first
+OPTIONAL MATCH (y:CitationContext {project:$project})-[:FROM]->(b), (y)-[:ABOUT]->(m)
+WITH a, b, m, r1, r2, first, collect(CASE WHEN y IS NULL THEN null ELSE {cid: y.cid, text: y.text} END)[0..2] AS second
+WHERE size(first) > 0 AND size(second) > 0
+RETURN a.pid AS a_id, a.title AS a, b.pid AS b_id, b.title AS b, m.pid AS mid_id, m.title AS mid,
+       r1.labels AS labels1, r1.label_source AS source1, first, r2.labels AS labels2, r2.label_source AS source2, second
+ORDER BY size(first) + size(second) DESC, m.pid LIMIT $k
+"""
 PAPER_INFO = """
 UNWIND $ids AS pid MATCH (p:Paper {pid: pid, project:$project})
 RETURN p.pid AS pid, p.title AS title, p.year AS year, coalesce(p.tldr, left(p.abstract, 600)) AS summary
@@ -156,7 +179,7 @@ _LINEAGE_EDGES = """
 MATCH (a:Paper {{project:$project}})-[c:CITES]->(b:Paper {{project:$project}}) WHERE {side}.pid = $pid AND any(l IN c.labels WHERE l IN $labels)
 OPTIONAL MATCH (x:CitationContext {{project:$project}})-[:FROM]->(a), (x)-[:ABOUT]->(b)
 RETURN a.title AS citing, a.year AS citing_year, b.title AS cited, b.year AS cited_year, c.labels AS labels,
-       c.label_source AS src, collect(x.text)[0..2] AS texts ORDER BY a.year DESC LIMIT 40
+       c.label_source AS src, collect(coalesce(x.ko_text, x.text))[0..2] AS texts ORDER BY a.year DESC LIMIT 40
 """
 LINEAGE_INCOMING = _LINEAGE_EDGES.format(side="b")      # 이 논문을 인용한 쪽
 LINEAGE_OUTGOING = _LINEAGE_EDGES.format(side="a")      # 이 논문이 인용한 쪽

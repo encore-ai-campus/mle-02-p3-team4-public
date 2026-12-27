@@ -53,5 +53,5 @@ class SourceNavigationTest(unittest.TestCase):
                 "text": "First hop only.", "next": "→[USES] Last"}
         ui = self.render(item)
         self.assertTrue(any("First hop only." in call.args[0] for call in ui.caption.call_args_list))
-        ui.text.assert_any_call("후속 인용 후보: →[USES] Last")
+        ui.text.assert_any_call("후속 인용 후보: →[사용] Last")
         self.assertTrue(any("후속 관계의 원문 구절은 별도로" in call.args[0] for call in ui.caption.call_args_list))

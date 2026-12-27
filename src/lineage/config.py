@@ -17,6 +17,7 @@ VECTOR_PAPER_K = 5                                          # 논문 벡터 검�
 BODY = "on"                 # 본문 청크 근거. LINEAGE_BODY=off 로 끄고 비교
 BODY_SEARCH = "hybrid"      # hybrid(벡터+단어 RRF) | vector | word. LINEAGE_BODY_SEARCH로 바꿔 비교
 BODY_POOL = 2500             # 검색 범위를 좁히기 전에 단어 검색에서 받는 개수
+BODY_LANG = "en"            # ko: 한글 질문은 한글 번역 조각(KoChunk)을 한글 그대로 찾는다. LINEAGE_BODY_LANG=ko (KoChunk 색인이 있는 DB만)
 BODY_ANSWER_KO = "on"      # 완전한 쪽 번역이 있으면 답변·검증에 사용
 BODY_TRANSLATE = "on"       # 한국어 질문은 영어로 옮겨 본문을 찾는다 (LLM·임베딩 1회씩). LINEAGE_BODY_TRANSLATE=off 로 끄고 비교
 HOP2_TRANSLATE = "on"       # LINEAGE_HOP2_TRANSLATE=off 로 두 번째 인용의 BM25 번역 확장을 끈다

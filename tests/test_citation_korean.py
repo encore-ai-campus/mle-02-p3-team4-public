@@ -7,10 +7,10 @@ from lineage import result_view
 
 
 class CitationKorean(unittest.TestCase):
-    def test_korean_first_english_kept(self):
+    def test_korean_only_when_translated(self):
         with patch.object(result_view, "st") as st:
             result_view.show_sentences([dict(cid="a>b>0", text="We use DPR.", ko="DPR을 사용한다.")], {})
-        self.assertEqual([c.args[0] for c in st.text.call_args_list], ["DPR을 사용한다.", "We use DPR."])
+        self.assertEqual([c.args[0] for c in st.text.call_args_list], ["DPR을 사용한다."])   # 화면에는 번역만
 
     def test_missing_translation_shows_english(self):
         with patch.object(result_view, "st") as st:
